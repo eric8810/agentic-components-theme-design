@@ -241,6 +241,7 @@ pub struct AuiIconButton {
     size: AuiSize,
     variant: AuiButtonVariant,
     disabled: Reactive<bool>,
+    label: Option<String>,
     on_press: Option<Rc<dyn Fn()>>,
 }
 
@@ -251,6 +252,7 @@ impl AuiIconButton {
             size: AuiSize::Sm,
             variant: AuiButtonVariant::Ghost,
             disabled: Reactive::Static(false),
+            label: None,
             on_press: None,
         }
     }
@@ -267,6 +269,12 @@ impl AuiIconButton {
 
     pub fn disabled(mut self, disabled: impl IntoReactive<bool>) -> Self {
         self.disabled = disabled.into_reactive();
+        self
+    }
+
+    /// Accessibility label exposed to screen readers and automated UI queries.
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = Some(label.into());
         self
     }
 
@@ -304,6 +312,10 @@ impl IntoElement for AuiIconButton {
             .duration(DUR_INSTANT_MS)
             .on_mouse_enter(move |_: &MouseEvent| hov.set(true))
             .on_mouse_leave(move |_: &MouseEvent| hov.set(false));
+
+        if let Some(lbl) = self.label {
+            btn = btn.label(lbl);
+        }
 
         let dis_p = disabled.clone();
         if let Some(cb) = on_press {

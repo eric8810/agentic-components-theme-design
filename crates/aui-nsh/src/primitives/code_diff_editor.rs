@@ -126,6 +126,7 @@ pub struct AuiCodeDiffEditor {
     show_engine_badge: bool,
     show_footer: bool,
     initial_mode: AuiCodeDiffMode,
+    close_label: Option<String>,
     on_close: Option<Rc<dyn Fn()>>,
     on_apply: Option<Rc<dyn Fn(Vec<String>)>>,
     #[cfg(feature = "code-diff")]
@@ -143,6 +144,7 @@ impl AuiCodeDiffEditor {
             show_engine_badge: true,
             show_footer: true,
             initial_mode: AuiCodeDiffMode::Unified,
+            close_label: None,
             on_close: None,
             on_apply: None,
             #[cfg(feature = "code-diff")]
@@ -169,6 +171,7 @@ impl AuiCodeDiffEditor {
             show_engine_badge: true,
             show_footer: true,
             initial_mode: AuiCodeDiffMode::Unified,
+            close_label: None,
             on_close: None,
             on_apply: None,
             on_text_change: None,
@@ -186,6 +189,7 @@ impl AuiCodeDiffEditor {
             show_engine_badge: true,
             show_footer: true,
             initial_mode: AuiCodeDiffMode::Unified,
+            close_label: None,
             on_close: None,
             on_apply: None,
             on_text_change: None,
@@ -223,6 +227,12 @@ impl AuiCodeDiffEditor {
         self
     }
 
+    /// Accessibility label for the optional close button (defaults to `"Close"`).
+    pub fn close_label(mut self, label: impl Into<String>) -> Self {
+        self.close_label = Some(label.into());
+        self
+    }
+
     /// Optional close button callback shown on the right side of the header.
     pub fn on_close(mut self, f: impl Fn() + 'static) -> Self {
         self.on_close = Some(Rc::new(f));
@@ -254,6 +264,7 @@ fn render_native_diff_view(
     show_engine_badge: bool,
     show_footer: bool,
     initial_mode: AuiCodeDiffMode,
+    close_label: Option<String>,
     on_close: Option<Rc<dyn Fn()>>,
     on_text_change: Option<Rc<dyn Fn(String, String)>>,
     on_apply: Option<Rc<dyn Fn(Vec<String>)>>,
@@ -321,6 +332,7 @@ fn render_native_diff_view(
         header_right = header_right.child(
             AuiIconButton::new(AuiIcon::Close)
                 .size(AuiSize::Xs)
+                .label(close_label.unwrap_or_else(|| "Close".to_string()))
                 .on_press(move || close_cb()),
         );
     }
@@ -362,7 +374,10 @@ fn render_native_diff_view(
                 cb(ch.old_value.clone(), ch.new_value.clone());
             }
         })
-        .render_hunk_actions(move |h: &DiffHunk| {
+        .size_full();
+
+    if !is_patch || show_footer {
+        el = el.render_hunk_actions(move |h: &DiffHunk| {
             let idx = h.index;
             let dv_acc = dv;
             let dv_rev = dv;
@@ -392,8 +407,8 @@ fn render_native_diff_view(
                             accepted_count.set(accepted_count.get_untracked() + 1);
                         }),
                 )
-        })
-        .size_full();
+        });
+    }
 
     el = if let Some(patch) = patch_init {
         el.patch(SharedString::from(patch))
@@ -495,6 +510,7 @@ impl IntoElement for AuiCodeDiffEditor {
                     self.show_engine_badge,
                     self.show_footer,
                     self.initial_mode,
+                    self.close_label,
                     self.on_close,
                     self.on_text_change,
                     self.on_apply,
@@ -512,6 +528,7 @@ impl IntoElement for AuiCodeDiffEditor {
                     self.show_engine_badge,
                     self.show_footer,
                     self.initial_mode,
+                    self.close_label,
                     self.on_close,
                     self.on_text_change,
                     self.on_apply,
@@ -521,7 +538,13 @@ impl IntoElement for AuiCodeDiffEditor {
 
         let ctx = use_aui_theme();
         let mode = signal(self.initial_mode);
-        let _ = (self.fill_height, self.show_engine_badge, self.show_footer, &self.on_close);
+        let _ = (
+            self.fill_height,
+            self.show_engine_badge,
+            self.show_footer,
+            &self.close_label,
+            &self.on_close,
+        );
         let init_map: HashMap<String, HunkDecision> = hunks
             .iter()
             .map(|h| (h.id.clone(), HunkDecision::Pending))
