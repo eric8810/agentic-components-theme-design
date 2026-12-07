@@ -11,20 +11,15 @@ use nsh_base::{
 };
 use nsh_core::prelude::*;
 
-#[cfg(feature = "code-diff")]
-use crate::{
-    controls::basic::AuiIconButton,
-    theme::AuiSize,
-};
 use crate::{
     atoms::{AuiButtonSize, AuiButtonVariant},
     controls::{
-        basic::{AuiBadge, AuiButton},
+        basic::{AuiBadge, AuiButton, AuiIconButton},
         choice::AuiSegmentedControl,
     },
     icons::{AuiIcon, aui_icon_reactive},
     motion::{DUR_NORMAL_MS, aui_fade_up, aui_pop_in, aui_rolling_digit},
-    theme::{AuiTone, aui_surface_card, use_aui_theme},
+    theme::{AuiSize, AuiTone, aui_surface_card, use_aui_theme},
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -538,13 +533,11 @@ impl IntoElement for AuiCodeDiffEditor {
 
         let ctx = use_aui_theme();
         let mode = signal(self.initial_mode);
-        let _ = (
-            self.fill_height,
-            self.show_engine_badge,
-            self.show_footer,
-            &self.close_label,
-            &self.on_close,
-        );
+        let fill_height = self.fill_height;
+        let show_footer = self.show_footer;
+        let close_label = self.close_label;
+        let on_close = self.on_close;
+        let _ = self.show_engine_badge;
         let init_map: HashMap<String, HunkDecision> = hunks
             .iter()
             .map(|h| (h.id.clone(), HunkDecision::Pending))
@@ -565,6 +558,28 @@ impl IntoElement for AuiCodeDiffEditor {
 
         let hunks = Rc::new(hunks);
         let on_apply = self.on_apply;
+
+        let mut header_right = view()
+            .flex_shrink_0()
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap(px(6.0))
+            .child(AuiSegmentedControl::new(
+                mode,
+                vec![
+                    ("Unified", AuiCodeDiffMode::Unified),
+                    ("Split", AuiCodeDiffMode::Split),
+                ],
+            ));
+        if let Some(close_cb) = on_close {
+            header_right = header_right.child(
+                AuiIconButton::new(AuiIcon::Close)
+                    .size(AuiSize::Xs)
+                    .label(close_label.unwrap_or_else(|| "Close".to_string()))
+                    .on_press(move || close_cb()),
+            );
+        }
 
         let header = view()
             .w_full()
@@ -606,13 +621,7 @@ impl IntoElement for AuiCodeDiffEditor {
                             .style_with(move |s| s.text_color(ctx.palette().danger)),
                     ),
             )
-            .child(AuiSegmentedControl::new(
-                mode,
-                vec![
-                    ("Unified", AuiCodeDiffMode::Unified),
-                    ("Split", AuiCodeDiffMode::Split),
-                ],
-            ));
+            .child(header_right);
 
         let hunks_body = hunks.clone();
         let body = dynamic(move || {
@@ -908,14 +917,20 @@ impl IntoElement for AuiCodeDiffEditor {
                 }
             }));
 
-        aui_surface_card()
-            .w_full()
-            .flex()
-            .flex_col()
-            .child(header)
-            .child(body)
-            .child(footer)
-            .into_element()
+        let mut card = aui_surface_card().w_full().flex().flex_col();
+        if fill_height {
+            card = card
+                .flex_1()
+                .min_h(px(0.0))
+                .child(header)
+                .child(scroll().flex_1().min_h(px(180.0)).child(body));
+        } else {
+            card = card.child(header).child(body);
+        }
+        if show_footer {
+            card = card.child(footer);
+        }
+        card.into_element()
     }
 }
 

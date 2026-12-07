@@ -412,15 +412,29 @@ pub fn thinking_state_controlled(
     let rows_rc = rows;
 
     let streaming_memo = computed(move || streaming_rc.get());
-    let local_open = signal(streaming_memo.get_untracked());
+    let init_streaming = streaming_memo.get_untracked();
+    let local_open = signal(init_streaming);
+    let prev_streaming = stored(init_streaming);
+    let has_external_open = open.is_some();
+
+    if !has_external_open {
+        effect(move || {
+            let now_streaming = streaming_memo.get();
+            untracked(|| {
+                if prev_streaming.replace(now_streaming) != now_streaming {
+                    local_open.set(now_streaming);
+                }
+            });
+        });
+    }
+
     let open_memo = if let Some(ext_open) = open {
         computed(move || ext_open.get())
     } else {
-        computed(move || streaming_memo.get() || local_open.get())
+        computed(move || local_open.get())
     };
 
     let on_toggle_press = on_toggle;
-    let has_external_open = on_toggle_press.is_some();
 
     let header = view()
         .h(px(28.0))

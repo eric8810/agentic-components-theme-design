@@ -450,19 +450,27 @@ impl IntoElement for AuiMarkdown {
             || (self.stream_word_ms.is_none()
                 && (extensions.is_some() || on_image.is_some() || render_custom.is_some()));
 
-        provide_context(build_aui_text_view_parts(ctx));
+        if use_context::<TextViewParts>().is_none() {
+            provide_context(build_aui_text_view_parts(ctx));
+        }
 
         // Single-view native incremental streaming path: preserves cross-paragraph
         // selection, custom extensions, and O(1) incremental parsing inside `text_view()`.
         if use_single_view && self.stream_word_ms.is_none() {
-            if let Some(cb) = &on_done {
-                cb();
-            }
             let s = src.clone();
             let st: Rc<dyn Fn() -> bool> = {
                 let st_rc = streaming.clone();
                 Rc::new(move || st_rc.get())
             };
+            if let Some(cb) = on_done {
+                let st_done = st.clone();
+                let fired = stored(false);
+                effect(move || {
+                    if !st_done() && !fired.replace(true) {
+                        cb();
+                    }
+                });
+            }
             let tv = build_text_view(
                 move || {
                     let raw = s.get();

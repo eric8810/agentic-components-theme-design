@@ -288,3 +288,94 @@ fn production_controlled_thinking_single_view_markdown_and_subagent_action_work(
     app.press("Open Tab").unwrap();
     app.wait_for("Action: open:sub-42").unwrap();
 }
+
+#[component]
+fn StreamingLifecyclePolishShowcase() -> impl IntoElement {
+    let md_streaming = signal(true);
+    let md_done_count = signal(0usize);
+    let think_streaming = signal(true);
+    let diff_closed = signal(false);
+
+    AuiRoot::new().clock(AuiClock::instant()).content(move || {
+        provide_aui_markdown_theme();
+        view()
+            .w_full()
+            .p(px(16.0))
+            .flex()
+            .flex_col()
+            .gap(px(10.0))
+            .child(text(move || {
+                format!(
+                    "MdDone={} | DiffClosed={}",
+                    md_done_count.get(),
+                    diff_closed.get()
+                )
+            }))
+            .child(
+                AuiButton::new("Finish Streams").on_press(move || {
+                    md_streaming.set(false);
+                    think_streaming.set(false);
+                }),
+            )
+            .child(
+                AuiThinkingState::new()
+                    .streaming(think_streaming)
+                    .active_label("Thinking live...")
+                    .done_label("Thought complete")
+                    .rows_reactive(|| vec![ThinkingRow::new("Streaming reasoning row")]),
+            )
+            .child(
+                AuiMarkdown::new("Live single-view markdown content.")
+                    .single_view(true)
+                    .streaming(md_streaming)
+                    .on_done(move || md_done_count.set(md_done_count.get_untracked() + 1)),
+            )
+            .child(
+                AuiCodeDiffEditor::new(
+                    "patch.rs",
+                    vec![AuiCodeHunk::new(
+                        "h1",
+                        "@@ -1,1 +1,1 @@",
+                        vec![
+                            AuiCodeDiffLine::del(1, "old();"),
+                            AuiCodeDiffLine::add(1, "new();"),
+                        ],
+                    )],
+                )
+                .show_footer(false)
+                .close_label("Close Diff")
+                .on_close(move || diff_closed.set(true)),
+            )
+    })
+}
+
+#[test]
+fn single_view_on_done_uncontrolled_thinking_and_hunk_diff_close_work() {
+    let mut cfg = EngineConfig::new(Root::of::<StreamingLifecyclePolishShowcase>());
+    cfg.viewport = Size::new(px(900.0), px(720.0));
+    let mut app = Headless::start(cfg).unwrap();
+
+    // 1. Single-view `AuiMarkdown::on_done` does NOT fire prematurely while streaming=true.
+    app.wait_for("MdDone=0 | DiffClosed=false").unwrap();
+
+    // 2. Uncontrolled `AuiThinkingState::streaming(true)` starts open, can be manually toggled
+    //    while streaming, and auto-collapses when `streaming` turns false!
+    app.wait_for("Streaming reasoning row").unwrap();
+    app.press("Thinking live...").unwrap();
+    assert!(!app.screen().shows("Streaming reasoning row"));
+    app.press("Thinking live...").unwrap();
+    app.wait_for("Streaming reasoning row").unwrap();
+
+    app.press("Finish Streams").unwrap();
+    app.wait_for("MdDone=1 | DiffClosed=false").unwrap();
+    app.wait_for("Thought complete").unwrap();
+    assert!(
+        !app.screen().shows("Streaming reasoning row"),
+        "uncontrolled thinking must auto-collapse when streaming transitions true -> false"
+    );
+
+    // 3. `AuiCodeDiffEditor` Hunks path honors `show_footer(false)` and `on_close`.
+    assert!(!app.screen().shows("Apply 0 Hunks"));
+    app.press("Close Diff").unwrap();
+    app.wait_for("MdDone=1 | DiffClosed=true").unwrap();
+}
