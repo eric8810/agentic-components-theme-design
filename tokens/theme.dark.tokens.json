@@ -1,0 +1,185 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$description": "Agentic UI Standard (AUI) — Default Dark Theme ('Cool Slate Dark'), extracted directly from Beautiful UI .dark tokens. Note that in dark mode, elevation rings switch to low-alpha white hairlines and semantic tints become translucent alpha washes.",
+  "meta": {
+    "id": "aui-cool-slate-dark",
+    "name": "Cool Slate Dark",
+    "appearance": "dark",
+    "version": "1.0.0"
+  },
+  "color": {
+    "$type": "color",
+    "surface": {
+      "page": {
+        "$value": "oklch(0.209 0.004 264.477)",
+        "$description": "Primary app pane and reading surface background",
+        "$extensions": { "aui": { "srgbHex": "#17181a", "alpha": 1.0, "hsla": [0.6111, 0.0578, 0.0961, 1.0], "oklch": [0.209, 0.004, 264.477, 1.0] } }
+      },
+      "canvas": {
+        "$value": "oklch(0.231 0.004 264.487)",
+        "$description": "Outer shell backdrop behind rounded window panes and sidebar rail",
+        "$extensions": { "aui": { "srgbHex": "#1c1d1f", "alpha": 1.0, "hsla": [0.6111, 0.0491, 0.1161, 1.0], "oklch": [0.231, 0.004, 264.487, 1.0] } }
+      },
+      "surface": {
+        "$value": "oklch(0.26 0.006 271.191)",
+        "$description": "Elevated card, popover, menu, and active thumb surface (lighter than page in dark mode)",
+        "$extensions": { "aui": { "srgbHex": "#232427", "alpha": 1.0, "hsla": [0.625, 0.0563, 0.1448, 1.0], "oklch": [0.26, 0.006, 271.191, 1.0] } }
+      },
+      "inset": {
+        "$value": "oklch(0.243 0.004 264.492)",
+        "$description": "Recessed well inside a card (darker than surface, lighter than page)",
+        "$extensions": { "aui": { "srgbHex": "#1f2022", "alpha": 1.0, "hsla": [0.6111, 0.0454, 0.1271, 1.0], "oklch": [0.243, 0.004, 264.492, 1.0] } }
+      },
+      "field": {
+        "$value": "oklch(0.293 0.006 271.223)",
+        "$description": "Soft neutral fill for inline inputs, user chat bubbles, chips, and segmented tracks",
+        "$extensions": { "aui": { "srgbHex": "#2b2c2f", "alpha": 1.0, "hsla": [0.625, 0.0476, 0.1765, 1.0], "oklch": [0.293, 0.006, 271.223, 1.0] } }
+      },
+      "hover": {
+        "$value": "oklch(0.289 0.006 271.22)",
+        "$description": "Subtle hover surface over cards and rows",
+        "$extensions": { "aui": { "srgbHex": "#2a2b2e", "alpha": 1.0, "hsla": [0.625, 0.0485, 0.1726, 1.0], "oklch": [0.289, 0.006, 271.22, 1.0] } }
+      },
+      "hoverStrong": {
+        "$value": "oklch(0.318 0.007 274.747)",
+        "$description": "Stronger hover / active selection fill on sidebar rail, ghost buttons, and tabs (--hover-2)",
+        "$extensions": { "aui": { "srgbHex": "#313236", "alpha": 1.0, "hsla": [0.6333, 0.0471, 0.2021, 1.0], "oklch": [0.318, 0.007, 274.747, 1.0] } }
+      },
+      "stripeBg": {
+        "$value": "oklch(0.226 0.004 264.485)",
+        "$description": "Optional showcase/backdrop base behind diagonal hatch pattern",
+        "$extensions": { "aui": { "srgbHex": "#1b1c1e", "alpha": 1.0, "hsla": [0.6111, 0.0509, 0.1115, 1.0], "oklch": [0.226, 0.004, 264.485, 1.0] } }
+      },
+      "stripe": {
+        "$value": "oklch(1 0 0 / 0.055)",
+        "$description": "Subtle 1px diagonal pattern line over stripeBg",
+        "$extensions": { "aui": { "srgbHex": "#ffffff", "alpha": 0.055, "hsla": [0.0, 0.0, 1.0, 0.055], "oklch": [1.0, 0.0, 0.0, 0.055] } }
+      }
+    },
+    "ink": {
+      "primary": {
+        "$value": "oklch(0.964 0.002 247.839)",
+        "$description": "Primary text, active icons, and filled primary button background (--ink)",
+        "$extensions": { "aui": { "srgbHex": "#f2f3f4", "alpha": 1.0, "hsla": [0.5833, 0.0983, 0.9535, 1.0], "oklch": [0.964, 0.002, 247.839, 1.0] } }
+      },
+      "secondary": {
+        "$value": "oklch(0.731 0.008 260.731)",
+        "$description": "Secondary body copy, inactive nav labels, metadata values (--ink-2)",
+        "$extensions": { "aui": { "srgbHex": "#a5a8ad", "alpha": 1.0, "hsla": [0.6042, 0.0468, 0.6631, 1.0], "oklch": [0.731, 0.008, 260.731, 1.0] } }
+      },
+      "tertiary": {
+        "$value": "oklch(0.541 0.01 264.484)",
+        "$description": "Placeholders, muted icons, timestamps, captions, disabled cues (--ink-3)",
+        "$extensions": { "aui": { "srgbHex": "#6c6f75", "alpha": 1.0, "hsla": [0.6111, 0.04, 0.441, 1.0], "oklch": [0.541, 0.01, 264.484, 1.0] } }
+      },
+      "onPrimary": {
+        "$value": "oklch(0.231 0.004 264.487)",
+        "$description": "Text/icon ink over solid ink.primary buttons (resolves to surface.canvas)",
+        "$extensions": { "aui": { "srgbHex": "#1c1d1f", "alpha": 1.0, "hsla": [0.6111, 0.0491, 0.1161, 1.0], "oklch": [0.231, 0.004, 264.487, 1.0] } }
+      },
+      "onAccent": {
+        "$value": "oklch(1 0 0)",
+        "$description": "Text/icon ink over solid accent, green, or red buttons",
+        "$extensions": { "aui": { "srgbHex": "#ffffff", "alpha": 1.0, "hsla": [0.0, 0.0, 1.0, 1.0], "oklch": [1.0, 0.0, 0.0, 1.0] } }
+      }
+    },
+    "border": {
+      "default": {
+        "$value": "oklch(0.308 0.006 258.354)",
+        "$description": "Solid hairline border for cards, panes, and dividers (--line)",
+        "$extensions": { "aui": { "srgbHex": "#2e3033", "alpha": 1.0, "hsla": [0.6, 0.0511, 0.1898, 1.0], "oklch": [0.308, 0.006, 258.354, 1.0] } }
+      },
+      "strong": {
+        "$value": "oklch(0.356 0.007 264.474)",
+        "$description": "Interactive control border, focused field border, switch off track (--line-strong)",
+        "$extensions": { "aui": { "srgbHex": "#3a3c40", "alpha": 1.0, "hsla": [0.6111, 0.0465, 0.2392, 1.0], "oklch": [0.356, 0.007, 264.474, 1.0] } }
+      },
+      "soft": {
+        "$value": "oklch(0.278 0.006 258.354)",
+        "$description": "Subtle inner separator where default line is too loud (--line-soft)",
+        "$extensions": { "aui": { "srgbHex": "#27282b", "alpha": 1.0, "hsla": [0.6, 0.0588, 0.1606, 1.0], "oklch": [0.278, 0.006, 258.354, 1.0] } }
+      },
+      "grid": {
+        "$value": "oklch(0.308 0.006 258.354 / 0.78)",
+        "$description": "Spreadsheet/table cell grid line (78% of border.default)",
+        "$extensions": { "aui": { "srgbHex": "#2e3033", "alpha": 0.78, "hsla": [0.6, 0.0511, 0.1898, 0.78], "oklch": [0.308, 0.006, 258.354, 0.78] } }
+      }
+    },
+    "accent": {
+      "default": {
+        "$value": "oklch(0.68 0.173 253.301)",
+        "$description": "Elevated lightness blue accent for dark surfaces (--accent)",
+        "$extensions": { "aui": { "srgbHex": "#3d9aff", "alpha": 1.0, "hsla": [0.5867, 1.0, 0.619, 1.0], "oklch": [0.68, 0.173, 253.301, 1.0] } }
+      },
+      "ink": {
+        "$value": "oklch(0.788 0.113 248.33)",
+        "$description": "High-legibility blue text on dark surfaces and accent tint (--accent-ink)",
+        "$extensions": { "aui": { "srgbHex": "#7ec0ff", "alpha": 1.0, "hsla": [0.5813, 1.0, 0.7467, 1.0], "oklch": [0.788, 0.113, 248.33, 1.0] } }
+      },
+      "tint": {
+        "$value": "oklch(0.68 0.173 253.301 / 0.16)",
+        "$description": "16% translucent accent wash over dark surfaces (--accent-tint)",
+        "$extensions": { "aui": { "srgbHex": "#3d9aff", "alpha": 0.16, "hsla": [0.5867, 1.0, 0.619, 0.16], "oklch": [0.68, 0.173, 253.301, 0.16] } }
+      }
+    },
+    "semantic": {
+      "success": {
+        "$value": "oklch(0.705 0.154 153.814)",
+        "$description": "Completed tasks, diff additions, high confidence (--green)",
+        "$extensions": { "aui": { "srgbHex": "#3cbb72", "alpha": 1.0, "hsla": [0.4037, 0.5123, 0.4849, 1.0], "oklch": [0.705, 0.154, 153.814, 1.0] } }
+      },
+      "successTint": {
+        "$value": "oklch(0.705 0.154 153.814 / 0.14)",
+        "$description": "14% translucent success wash (--green-tint)",
+        "$extensions": { "aui": { "srgbHex": "#3cbb72", "alpha": 0.14, "hsla": [0.4037, 0.5123, 0.4849, 0.14], "oklch": [0.705, 0.154, 153.814, 0.14] } }
+      },
+      "warning": {
+        "$value": "oklch(0.746 0.156 55.642)",
+        "$description": "Needs review, medium confidence, numeric/string syntax highlight (--orange)",
+        "$extensions": { "aui": { "srgbHex": "#f68f3c", "alpha": 1.0, "hsla": [0.0744, 0.9105, 0.5996, 1.0], "oklch": [0.746, 0.156, 55.642, 1.0] } }
+      },
+      "warningTint": {
+        "$value": "oklch(0.746 0.156 55.642 / 0.14)",
+        "$description": "14% translucent warning wash (--orange-tint)",
+        "$extensions": { "aui": { "srgbHex": "#f68f3c", "alpha": 0.14, "hsla": [0.0744, 0.9105, 0.5996, 0.14], "oklch": [0.746, 0.156, 55.642, 0.14] } }
+      },
+      "danger": {
+        "$value": "oklch(0.666 0.18 21.433)",
+        "$description": "Failed tasks, diff removals, destructive actions, REC indicator (--red)",
+        "$extensions": { "aui": { "srgbHex": "#ee5c61", "alpha": 1.0, "hsla": [0.9944, 0.8103, 0.6474, 1.0], "oklch": [0.666, 0.18, 21.433, 1.0] } }
+      },
+      "dangerTint": {
+        "$value": "oklch(0.666 0.18 21.433 / 0.14)",
+        "$description": "14% translucent danger wash (--red-tint)",
+        "$extensions": { "aui": { "srgbHex": "#ee5c61", "alpha": 0.14, "hsla": [0.9944, 0.8103, 0.6474, 0.14], "oklch": [0.666, 0.18, 21.433, 0.14] } }
+      }
+    },
+    "overlay": {
+      "tooltipBg": {
+        "$value": "oklch(0.182 0.004 264.459)",
+        "$description": "Deepest neutral backdrop for chart/UI tooltips",
+        "$extensions": { "aui": { "srgbHex": "#111214", "alpha": 1.0, "hsla": [0.6111, 0.0741, 0.0724, 1.0], "oklch": [0.182, 0.004, 264.459, 1.0] } }
+      },
+      "tooltipFg": {
+        "$value": "oklch(0.964 0.002 247.839)",
+        "$description": "Primary ink inside tooltips",
+        "$extensions": { "aui": { "srgbHex": "#f2f3f4", "alpha": 1.0, "hsla": [0.5833, 0.0983, 0.9535, 1.0], "oklch": [0.964, 0.002, 247.839, 1.0] } }
+      },
+      "tooltipMuted": {
+        "$value": "oklch(0.731 0.008 260.731)",
+        "$description": "Secondary ink inside tooltips",
+        "$extensions": { "aui": { "srgbHex": "#a5a8ad", "alpha": 1.0, "hsla": [0.6042, 0.0468, 0.6631, 1.0], "oklch": [0.731, 0.008, 260.731, 1.0] } }
+      },
+      "tooltipBorder": {
+        "$value": "oklch(0.308 0.006 258.354)",
+        "$description": "Tooltip border and secondary framed button edge",
+        "$extensions": { "aui": { "srgbHex": "#2e3033", "alpha": 1.0, "hsla": [0.6, 0.0511, 0.1898, 1.0], "oklch": [0.308, 0.006, 258.354, 1.0] } }
+      },
+      "scrim": {
+        "$value": "oklch(0 0 0 / 0.75)",
+        "$description": "Modal backdrop scrim (slightly deeper in dark mode)",
+        "$extensions": { "aui": { "srgbHex": "#000000", "alpha": 0.75, "hsla": [0.0, 0.0, 0.0, 0.75], "oklch": [0.0, 0.0, 0.0, 0.75] } }
+      }
+    }
+  }
+}

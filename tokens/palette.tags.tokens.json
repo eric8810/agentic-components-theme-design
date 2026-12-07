@@ -1,0 +1,51 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$description": "Agentic UI Standard (AUI) — Categorical Tag & Workflow Status Base Palette. Each tag/status defines ONE mid-lightness base hue; surface fill, text ink, and border are algorithmically derived from the active theme's surface and ink tokens.",
+  "derivationRules": {
+    "light": {
+      "tagFill": "mix(base, 0.18, color.surface.surface)",
+      "tagBorder": "mix(base, 0.32, color.surface.surface)",
+      "tagInk": "mix(base, 0.92, color.ink.primary)",
+      "statusFill": "mix(base, 0.20, color.surface.surface)",
+      "statusBorder": "mix(base, 0.34, color.surface.surface)",
+      "statusInk": "mix(base, 0.92, color.ink.primary)",
+      "nodeBadgeFill": "mix(base, 0.14, color.surface.page)",
+      "nodeBadgeInk": "mix(base, 0.80, color.ink.primary)"
+    },
+    "dark": {
+      "tagFill": "mix(base, 0.34, color.surface.surface)",
+      "tagBorder": "mix(base, 0.34, color.surface.surface)",
+      "tagInk": "mix(base, 0.86, #ffffff)",
+      "statusFill": "mix(base, 0.34, color.surface.surface)",
+      "statusBorder": "mix(base, 0.34, color.surface.surface)",
+      "statusInk": "mix(base, 0.86, #ffffff)",
+      "nodeBadgeFill": "mix(base, 0.18, color.surface.page)",
+      "nodeBadgeInk": "mix(base, 0.86, #ffffff)"
+    },
+    "nativeNote": "For GPU engines without CSS color-mix(), perform linear sRGB or OKLCH interpolation between base and target token with the exact weight factor above."
+  },
+  "tagBase": {
+    "$type": "color",
+    "amber": { "$value": "oklch(0.76 0.13 70)", "$extensions": { "aui": { "srgbHex": "#e5a14b", "hsla": [0.0933, 0.7513, 0.5961, 1.0], "oklch": [0.76, 0.13, 70, 1.0] } } },
+    "lime": { "$value": "oklch(0.77 0.16 122)", "$extensions": { "aui": { "srgbHex": "#a3c33f", "hsla": [0.2069, 0.5266, 0.507, 1.0], "oklch": [0.77, 0.16, 122, 1.0] } } },
+    "yellow": { "$value": "oklch(0.80 0.15 101)", "$extensions": { "aui": { "srgbHex": "#d3c037", "hsla": [0.1461, 0.6389, 0.5216, 1.0], "oklch": [0.80, 0.15, 101, 1.0] } } },
+    "purple": { "$value": "oklch(0.62 0.18 293)", "$extensions": { "aui": { "srgbHex": "#8d6be7", "hsla": [0.7122, 0.7183, 0.6623, 1.0], "oklch": [0.62, 0.18, 293, 1.0] } } },
+    "orange": { "$value": "oklch(0.71 0.16 48)", "$extensions": { "aui": { "srgbHex": "#ef7e3c", "hsla": [0.0612, 0.8518, 0.5869, 1.0], "oklch": [0.71, 0.16, 48, 1.0] } } },
+    "cyan": { "$value": "oklch(0.72 0.10 221)", "$extensions": { "aui": { "srgbHex": "#52b3d1", "hsla": [0.5391, 0.5775, 0.5697, 1.0], "oklch": [0.72, 0.10, 221, 1.0] } } },
+    "red": { "$value": "oklch(0.64 0.19 27)", "$extensions": { "aui": { "srgbHex": "#e95048", "hsla": [0.0087, 0.7844, 0.5976, 1.0], "oklch": [0.64, 0.19, 27, 1.0] } } },
+    "magenta": { "$value": "oklch(0.66 0.21 323)", "$extensions": { "aui": { "srgbHex": "#cc5bdb", "hsla": [0.8145, 0.6383, 0.607, 1.0], "oklch": [0.66, 0.21, 323, 1.0] } } },
+    "green": { "$value": "oklch(0.70 0.13 162)", "$extensions": { "aui": { "srgbHex": "#3fb785", "hsla": [0.4307, 0.4864, 0.4831, 1.0], "oklch": [0.70, 0.13, 162, 1.0] } } },
+    "pink": { "$value": "oklch(0.67 0.19 3)", "$extensions": { "aui": { "srgbHex": "#ee578a", "hsla": [0.944, 0.8182, 0.6378, 1.0], "oklch": [0.67, 0.19, 3, 1.0] } } }
+  },
+  "workflowStatus": {
+    "$type": "color",
+    "todo": { "$value": "oklch(0.757 0.153 66.401)", "$description": "Queued / To do status pill base", "$extensions": { "aui": { "srgbHex": "#f09a2e", "hsla": [0.0925, 0.8672, 0.5621, 1.0], "oklch": [0.757, 0.153, 66.401, 1.0] } } },
+    "progress": { "$value": "oklch(0.671 0.118 219.351)", "$description": "In Progress / Active status pill base", "$extensions": { "aui": { "srgbHex": "#16a6c7", "hsla": [0.5311, 0.7977, 0.4337, 1.0], "oklch": [0.671, 0.118, 219.351, 1.0] } } },
+    "done": { "$value": "oklch(0.652 0.131 162.865)", "$description": "Completed status pill base", "$extensions": { "aui": { "srgbHex": "#26a878", "hsla": [0.4388, 0.6347, 0.4032, 1.0], "oklch": [0.652, 0.131, 162.865, 1.0] } } }
+  },
+  "workflowNode": {
+    "$type": "color",
+    "trigger": { "$value": "#9a5cff", "$description": "Workflow trigger node accent", "$extensions": { "aui": { "srgbHex": "#9a5cff", "hsla": [0.7301, 1.0, 0.6804, 1.0] } } },
+    "condition": { "$value": "#f09a2f", "$description": "Workflow if/else condition node accent", "$extensions": { "aui": { "srgbHex": "#f09a2f", "hsla": [0.0924, 0.8655, 0.5627, 1.0] } } }
+  }
+}

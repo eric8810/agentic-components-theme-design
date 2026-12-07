@@ -1,0 +1,92 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "textarea",
+  "name": "AuiTextarea",
+  "layer": "atom",
+  "category": "foundation-control",
+  "status": "stable",
+  "summary": "Multi-line editable text area with optional label, helper/error message, and semantic focus ring.",
+  "dependencies": [],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "Field wrapper with label and message stack",
+      "surface": "color.surface.transparent",
+      "radius": "radius.none"
+    },
+    {
+      "part": "field",
+      "role": "Multi-line scrollable text input frame",
+      "surface": "color.surface.field",
+      "radius": "radius.control"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state with tactile press feedback"
+    }
+  ],
+  "accessibility": {
+    "role": "textbox",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "Enter",
+        "action": "Insert newline"
+      },
+      {
+        "key": "Escape",
+        "action": "Blur input focus"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  }
+}

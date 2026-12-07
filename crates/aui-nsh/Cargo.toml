@@ -1,0 +1,30 @@
+[package]
+name = "aui-nsh"
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+description = "Production Agentic UI Standard (AUI) component library for Native Shell (NSH): tokens, 90 vector icons, compositor motion, general controls, and agent primitives."
+
+[lib]
+name = "aui_nsh"
+path = "src/lib.rs"
+
+[features]
+default = ["controls", "primitives", "workspace"]
+controls = []
+primitives = ["controls"]
+workspace = ["controls"]
+markdown = ["nsh-base/highlight"]
+math = ["markdown", "nsh-base/math"]
+code-diff = ["controls", "nsh-base/editor", "nsh-base/highlight"]
+terminal = ["controls", "nsh-base/term"]
+fixtures = []
+full = ["controls", "primitives", "workspace", "markdown", "math", "code-diff", "terminal", "fixtures"]
+
+[dependencies]
+nsh-core = "0.8.1"
+nsh-base = { version = "0.8.1", default-features = false }
+
+[dev-dependencies]
+nsh-engine = { version = "0.8.1", default-features = false }
+nsh-testing = { version = "0.8.1", default-features = false, features = ["live"] }

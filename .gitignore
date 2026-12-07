@@ -1,0 +1,17 @@
+# Node / Vue
+examples/vue/node_modules/
+examples/vue/dist/
+examples/vue-harness/node_modules/
+examples/vue-harness/dist/
+
+# Rust / NSH
+examples/nsh/target/
+examples/nsh-harness/target/
+crates/aui-nsh/target/
+
+# Go / MyGo build artifacts
+examples/mygo/aui-example-mygo
+examples/mygo-harness/aui-harness-mygo
+
+# OS
+.DS_Store

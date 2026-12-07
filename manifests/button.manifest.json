@@ -1,0 +1,121 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "button",
+  "name": "AuiButton",
+  "layer": "atom",
+  "category": "foundation-control",
+  "status": "stable",
+  "summary": "Tactile action button with 6 semantic variants, 3 heights, leading/trailing icon slots, loading spinner, and spring press scale.",
+  "dependencies": [
+    "icon",
+    "progress-ring"
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "Interactive button frame",
+      "surface": "color.surface.surface",
+      "radius": "radius.control"
+    },
+    {
+      "part": "icon",
+      "role": "Optional leading or trailing vector icon",
+      "surface": "color.surface.transparent",
+      "radius": "radius.none",
+      "optional": true
+    },
+    {
+      "part": "label",
+      "role": "Button label text",
+      "surface": "color.surface.transparent",
+      "radius": "radius.none"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Variant surface and hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Hover tint shift"
+    },
+    {
+      "name": "pressed",
+      "visualDiff": "0.97 spring press scale"
+    },
+    {
+      "name": "loading",
+      "visualDiff": "Inline spinning ProgressRing with disabled pointer interaction"
+    },
+    {
+      "name": "disabled",
+      "visualDiff": "Reduced opacity and non-interactive state"
+    }
+  ],
+  "accessibility": {
+    "role": "button",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "Enter/Space",
+        "action": "Activate button"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  },
+  "variants": {
+    "variant": [
+      "primary",
+      "secondary",
+      "ghost",
+      "success",
+      "destructive",
+      "accent"
+    ],
+    "size": [
+      "xs",
+      "sm",
+      "md"
+    ]
+  }
+}

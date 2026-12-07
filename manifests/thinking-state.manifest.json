@@ -1,0 +1,104 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "thinking-state",
+  "name": "AuiThinkingState",
+  "layer": "primitive",
+  "category": "agent-conversation",
+  "status": "stable",
+  "summary": "Collapsible chain-of-thought and tool-search reasoning trace with animated chevron, shimmer header, and timed step list.",
+  "dependencies": [
+    "icon",
+    "progress-ring"
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "Collapsible reasoning disclosure",
+      "surface": "color.surface.transparent",
+      "radius": "radius.card"
+    },
+    {
+      "part": "header",
+      "role": "Interactive summary row with rotating chevron",
+      "surface": "color.surface.transparent",
+      "radius": "radius.control"
+    },
+    {
+      "part": "steps",
+      "role": "Animated collapsible step trace body",
+      "surface": "color.surface.inset",
+      "radius": "radius.control"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state with tactile press feedback"
+    }
+  ],
+  "accessibility": {
+    "role": "region",
+    "liveRegion": "polite",
+    "keyboard": [
+      {
+        "key": "Enter/Space",
+        "action": "Expand or collapse reasoning trace"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  },
+  "variants": {
+    "mode": [
+      "reasoning",
+      "search"
+    ]
+  },
+  "protocolBinding": "#/$defs/AgentTurn"
+}

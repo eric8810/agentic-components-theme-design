@@ -1,0 +1,107 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "workspace-shell",
+  "name": "AuiWorkspaceShell",
+  "layer": "harness",
+  "category": "workspace-shell",
+  "status": "stable",
+  "summary": "Standard three-pane desktop Agentic shell composing collapsible left sidebar, top header bar, primary canvas, and optional right inspector pane.",
+  "dependencies": [
+    "sidebar-nav",
+    "thread-viewport",
+    "split-pane"
+  ],
+  "anatomy": [
+    {
+      "part": "sidebar",
+      "role": "Optional collapsible navigation sidebar",
+      "surface": "color.surface.inset",
+      "radius": "radius.none",
+      "optional": true
+    },
+    {
+      "part": "header",
+      "role": "Optional 44px top workspace header bar",
+      "surface": "color.surface.surface",
+      "radius": "radius.none",
+      "optional": true
+    },
+    {
+      "part": "primary",
+      "role": "Primary elevated workspace card",
+      "surface": "color.surface.surface",
+      "radius": "radius.window"
+    },
+    {
+      "part": "secondary",
+      "role": "Optional right artifact/inspector pane",
+      "surface": "color.surface.surface",
+      "radius": "radius.window",
+      "optional": true
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state with tactile press feedback"
+    }
+  ],
+  "accessibility": {
+    "role": "main",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "Mod+K",
+        "action": "Open global command palette"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "adapted",
+      "degradation": "Single-pane focus toggle between sidebar, primary, and inspector"
+    }
+  }
+}

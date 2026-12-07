@@ -1,0 +1,99 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "thread-viewport",
+  "name": "AuiThreadViewport",
+  "layer": "harness",
+  "category": "workspace-shell",
+  "status": "stable",
+  "summary": "Conversation thread scroll viewport with Pin-to-Bottom auto-follow, floating animated Jump-to-latest pill, and docked bottom composer slot.",
+  "dependencies": [
+    "icon",
+    "button"
+  ],
+  "anatomy": [
+    {
+      "part": "scrollArea",
+      "role": "Reactive scrollable thread container",
+      "surface": "color.surface.transparent",
+      "radius": "radius.none"
+    },
+    {
+      "part": "jumpPill",
+      "role": "Floating animated Jump-to-latest pill button",
+      "surface": "color.surface.surface",
+      "radius": "radius.pill",
+      "optional": true
+    },
+    {
+      "part": "bottomSlot",
+      "role": "Docked bottom composer or voice bar slot",
+      "surface": "color.surface.transparent",
+      "radius": "radius.none",
+      "optional": true
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state with tactile press feedback"
+    }
+  ],
+  "accessibility": {
+    "role": "log",
+    "liveRegion": "polite",
+    "keyboard": [
+      {
+        "key": "End",
+        "action": "Scroll to latest message"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  }
+}

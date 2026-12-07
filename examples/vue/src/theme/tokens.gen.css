@@ -1,0 +1,99 @@
+/* AUTO-GENERATED from tokens/*.tokens.json by scripts/generate-tokens.py — DO NOT EDIT */
+:root {
+  --aui-page: oklch(0.985 0.001 286.376);
+  --aui-canvas: oklch(0.961 0.002 247.84);
+  --aui-surface: oklch(1 0 0);
+  --aui-inset: oklch(0.979 0.002 247.839);
+  --aui-field: oklch(0.961 0.001 286.375);
+  --aui-hover: oklch(0.97 0.002 247.839);
+  --aui-hover-strong: oklch(0.933 0.003 247.86);
+  --aui-ink: oklch(0.247 0.006 258.361);
+  --aui-ink-2: oklch(0.506 0.01 264.477);
+  --aui-ink-3: oklch(0.695 0.009 264.505);
+  --aui-on-primary: oklch(0.961 0.002 247.84);
+  --aui-on-accent: oklch(1 0 0);
+  --aui-line: oklch(0.946 0.003 264.542);
+  --aui-line-strong: oklch(0.912 0.005 258.326);
+  --aui-line-soft: oklch(0.966 0.002 264.542);
+  --aui-grid-line: oklch(0.946 0.003 264.542 / 0.78);
+  --aui-accent: oklch(0.626 0.205 254.947);
+  --aui-accent-ink: oklch(0.556 0.187 255.617);
+  --aui-accent-tint: oklch(0.96 0.019 252.878);
+  --aui-success: oklch(0.603 0.155 150.883);
+  --aui-success-tint: oklch(0.958 0.017 159.118);
+  --aui-warning: oklch(0.689 0.179 49.902);
+  --aui-warning-tint: oklch(0.964 0.021 67.581);
+  --aui-danger: oklch(0.621 0.192 23.042);
+  --aui-danger-tint: oklch(0.956 0.017 17.462);
+  --aui-tooltip-bg: oklch(0.272 0.008 264.435);
+  --aui-tooltip-fg: oklch(0.976 0.002 247.839);
+  --aui-tooltip-muted: oklch(0.731 0.008 260.731);
+  --aui-tooltip-border: oklch(0.356 0.007 264.474);
+  --aui-scrim: oklch(0 0 0 / 0.6);
+  --aui-shadow-hairline: 0 0 0 1px var(--aui-line);
+  --aui-shadow-btn: 0 0 0 1px var(--aui-line-strong), 0px 0px 4px 0px rgba(0, 0, 0, 0.04);
+  --aui-shadow-card: 0 0 0 1px var(--aui-line), 0px 18px 47px 0px rgba(0, 0, 0, 0.03), 0px 7.5px 19px 0px rgba(0, 0, 0, 0.02), 0px 4px 10.5px 0px rgba(0, 0, 0, 0.02), 0px 2.3px 5.8px 0px rgba(0, 0, 0, 0.01), 0px 1.2px 3.1px 0px rgba(0, 0, 0, 0.01), 0px 0.5px 1.3px 0px rgba(0, 0, 0, 0.01);
+  --aui-shadow-raised: 0 0 0 1px var(--aui-line), 0px 17.54px 23.39px 0px rgba(0, 0, 0, 0.04), 0px 9.4px 12.5px 0px rgba(0, 0, 0, 0.03), 0px 5.25px 7px 0px rgba(0, 0, 0, 0.02), 0px 2.79px 3.72px -2px rgba(0, 0, 0, 0.01), 0px 1.16px 1.5px 0px rgba(0, 0, 0, 0.01);
+  --aui-shadow-overlay: 0 0 0 1px var(--aui-line), 0px 25px 50px 0px rgba(0, 0, 0, 0.05), 0px 12px 24px 0px rgba(0, 0, 0, 0.04), 0px 6px 12px 0px rgba(0, 0, 0, 0.03), 0px 3px 6px 0px rgba(0, 0, 0, 0.02), 0px 1.5px 3px 0px rgba(0, 0, 0, 0.02);
+  --aui-shadow-inset-field: inset 0px 1px 2px 0px rgba(0, 0, 0, 0.12);
+  --aui-radius-micro: 4px;
+  --aui-radius-chip: 6px;
+  --aui-radius-control: 8px;
+  --aui-radius-card: 10px;
+  --aui-radius-window: 14px;
+  --aui-radius-modal: 16px;
+  --aui-radius-composer-tall: 22px;
+  --aui-radius-pill: 9999px;
+  --aui-ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --aui-ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --aui-ease-link: cubic-bezier(0.16, 1, 0.3, 1);
+  --aui-ease-slide: cubic-bezier(0.22, 1, 0.36, 1);
+  --aui-shadow-filled-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --aui-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --aui-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.dark {
+  --aui-page: oklch(0.209 0.004 264.477);
+  --aui-canvas: oklch(0.231 0.004 264.487);
+  --aui-surface: oklch(0.26 0.006 271.191);
+  --aui-inset: oklch(0.243 0.004 264.492);
+  --aui-field: oklch(0.293 0.006 271.223);
+  --aui-hover: oklch(0.289 0.006 271.22);
+  --aui-hover-strong: oklch(0.318 0.007 274.747);
+  --aui-ink: oklch(0.964 0.002 247.839);
+  --aui-ink-2: oklch(0.731 0.008 260.731);
+  --aui-ink-3: oklch(0.541 0.01 264.484);
+  --aui-on-primary: oklch(0.231 0.004 264.487);
+  --aui-on-accent: oklch(1 0 0);
+  --aui-line: oklch(0.308 0.006 258.354);
+  --aui-line-strong: oklch(0.356 0.007 264.474);
+  --aui-line-soft: oklch(0.278 0.006 258.354);
+  --aui-grid-line: oklch(0.308 0.006 258.354 / 0.78);
+  --aui-accent: oklch(0.68 0.173 253.301);
+  --aui-accent-ink: oklch(0.788 0.113 248.33);
+  --aui-accent-tint: oklch(0.68 0.173 253.301 / 0.16);
+  --aui-success: oklch(0.705 0.154 153.814);
+  --aui-success-tint: oklch(0.705 0.154 153.814 / 0.14);
+  --aui-warning: oklch(0.746 0.156 55.642);
+  --aui-warning-tint: oklch(0.746 0.156 55.642 / 0.14);
+  --aui-danger: oklch(0.666 0.18 21.433);
+  --aui-danger-tint: oklch(0.666 0.18 21.433 / 0.14);
+  --aui-tooltip-bg: oklch(0.182 0.004 264.459);
+  --aui-tooltip-fg: oklch(0.964 0.002 247.839);
+  --aui-tooltip-muted: oklch(0.731 0.008 260.731);
+  --aui-tooltip-border: oklch(0.308 0.006 258.354);
+  --aui-scrim: oklch(0 0 0 / 0.75);
+  --aui-shadow-hairline: 0 0 0 1px var(--aui-line);
+  --aui-shadow-btn: 0 0 0 1px rgba(255, 255, 255, 0.10), 0px 1px 2px 0px rgba(0, 0, 0, 0.30);
+  --aui-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.11), 0px 1px 2px 0px rgba(0, 0, 0, 0.20), 0px 2px 6px 0px rgba(0, 0, 0, 0.20);
+  --aui-shadow-raised: 0 0 0 1px rgba(255, 255, 255, 0.13), 0px 2px 10px 0px rgba(0, 0, 0, 0.22);
+  --aui-shadow-overlay: 0 0 0 1px rgba(255, 255, 255, 0.15), 0px 8px 28px 0px rgba(0, 0, 0, 0.34);
+  --aui-shadow-inset-field: inset 0px 1px 2px 0px rgba(0, 0, 0, 0.40);
+}
+
+.aui-theme-switching *,
+.aui-theme-switching *::before,
+.aui-theme-switching *::after {
+  transition: none !important;
+}

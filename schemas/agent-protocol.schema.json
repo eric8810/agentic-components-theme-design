@@ -1,0 +1,522 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-ui.standard/schemas/agent-protocol.schema.json",
+  "title": "AUI Framework-Agnostic Agent UI Protocol",
+  "description": "Canonical data structures and streaming event payloads connecting any Agent backend (SSE, WebSocket, gRPC, Rust/Go channels) to Agentic UI Standard primitives across Vue, MyGo, GPUI, and NSH.",
+  "type": "object",
+  "properties": {
+    "turn": { "$ref": "#/$defs/AgentTurn" },
+    "event": { "$ref": "#/$defs/StreamEvent" }
+  },
+  "$defs": {
+    "Tone": {
+      "type": "string",
+      "enum": ["neutral", "accent", "success", "warning", "danger"]
+    },
+    "IconKey": {
+      "type": "string",
+      "description": "Semantic icon identifier resolved by each platform adapter (never a vendor-specific package import).",
+      "examples": ["sparkle", "search", "edit", "terminal", "file", "globe", "check", "x", "retry", "chevron-down", "plus", "mic", "arrow-up", "sidebar-toggle", "settings", "copy"]
+    },
+    "StreamEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "turnId", "phase"],
+          "properties": {
+            "type": { "const": "turn.status" },
+            "turnId": { "type": "string" },
+            "phase": { "type": "string", "enum": ["queued", "thinking", "executing", "awaiting_approval", "streaming", "completed", "failed", "cancelled"] },
+            "label": { "type": "string" },
+            "startedAtMs": { "type": "integer" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "turnId", "traceId", "kind"],
+          "properties": {
+            "type": { "const": "trace.upsert" },
+            "turnId": { "type": "string" },
+            "traceId": { "type": "string" },
+            "kind": { "type": "string", "enum": ["steps", "reasoning", "search", "coding"] },
+            "status": { "type": "string", "enum": ["active", "settled"] },
+            "activeLabel": { "type": "string" },
+            "doneLabel": { "type": "string" },
+            "query": { "type": "string" },
+            "rows": { "type": "array", "items": { "$ref": "#/$defs/TraceRow" } }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "turnId", "blockId", "delta"],
+          "properties": {
+            "type": { "const": "text.delta" },
+            "turnId": { "type": "string" },
+            "blockId": { "type": "string" },
+            "delta": { "type": "string" },
+            "citationRef": { "type": "string", "description": "Optional source ID rendered as an inline citation chip immediately after delta." }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "turnId", "blockId"],
+          "properties": {
+            "type": { "const": "text.done" },
+            "turnId": { "type": "string" },
+            "blockId": { "type": "string" },
+            "sources": { "type": "array", "items": { "$ref": "#/$defs/CitationSource" } },
+            "followUps": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "turnId", "toolCall"],
+          "properties": {
+            "type": { "const": "tool.upsert" },
+            "turnId": { "type": "string" },
+            "toolCall": { "$ref": "#/$defs/ToolCallItem" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "turnId", "approval"],
+          "properties": {
+            "type": { "const": "approval.requested" },
+            "turnId": { "type": "string" },
+            "approval": { "$ref": "#/$defs/ApprovalRequest" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "turnId", "task"],
+          "properties": {
+            "type": { "const": "task.upsert" },
+            "turnId": { "type": "string" },
+            "task": { "$ref": "#/$defs/TaskItem" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "turnId", "pane"],
+          "properties": {
+            "type": { "const": "pane.open" },
+            "turnId": { "type": "string" },
+            "pane": { "$ref": "#/$defs/ArtifactPanePayload" }
+          }
+        }
+      ]
+    },
+    "AgentTurn": {
+      "type": "object",
+      "required": ["id", "role", "blocks"],
+      "properties": {
+        "id": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "assistant", "system"] },
+        "createdAtIso": { "type": "string", "format": "date-time" },
+        "blocks": { "type": "array", "items": { "$ref": "#/$defs/ContentBlock" } },
+        "artifactPane": { "$ref": "#/$defs/ArtifactPanePayload" }
+      }
+    },
+    "ContentBlock": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "id", "text"],
+          "properties": {
+            "kind": { "const": "text" },
+            "id": { "type": "string" },
+            "text": { "type": "string" },
+            "streaming": { "type": "boolean" },
+            "sources": { "type": "array", "items": { "$ref": "#/$defs/CitationSource" } },
+            "followUps": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id", "trace"],
+          "properties": {
+            "kind": { "const": "thinking" },
+            "id": { "type": "string" },
+            "trace": { "$ref": "#/$defs/ThinkingTrace" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id", "steps"],
+          "properties": {
+            "kind": { "const": "tool-run" },
+            "id": { "type": "string" },
+            "headerLabel": { "type": "string" },
+            "steps": { "type": "array", "items": { "$ref": "#/$defs/ToolCallItem" } },
+            "diffs": { "type": "array", "items": { "$ref": "#/$defs/FileDiffSummary" } }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id", "request"],
+          "properties": {
+            "kind": { "const": "approval" },
+            "id": { "type": "string" },
+            "request": { "$ref": "#/$defs/ApprovalRequest" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id", "recommendation"],
+          "properties": {
+            "kind": { "const": "recommendation" },
+            "id": { "type": "string" },
+            "recommendation": { "$ref": "#/$defs/RecommendationSet" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id", "proposal"],
+          "properties": {
+            "kind": { "const": "diff-table" },
+            "id": { "type": "string" },
+            "proposal": { "$ref": "#/$defs/TabularDiffProposal" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id", "codeBlock"],
+          "properties": {
+            "kind": { "const": "code" },
+            "id": { "type": "string" },
+            "codeBlock": { "$ref": "#/$defs/CodeArtifact" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id", "tasks"],
+          "properties": {
+            "kind": { "const": "tasks" },
+            "id": { "type": "string" },
+            "variant": { "type": "string", "enum": ["capsules", "list"] },
+            "tasks": { "type": "array", "items": { "$ref": "#/$defs/TaskItem" } }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id", "chunks"],
+          "properties": {
+            "kind": { "const": "context-chunks" },
+            "id": { "type": "string" },
+            "totalCount": { "type": "integer", "minimum": 0 },
+            "chunks": { "type": "array", "items": { "$ref": "#/$defs/ContextChunk" } }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "id", "screen"],
+          "properties": {
+            "kind": { "const": "agent-screen" },
+            "id": { "type": "string" },
+            "screen": { "$ref": "#/$defs/AgentScreenSession" }
+          }
+        }
+      ]
+    },
+    "TraceRow": {
+      "type": "object",
+      "required": ["id", "primary"],
+      "properties": {
+        "id": { "type": "string" },
+        "primary": { "type": "string" },
+        "secondary": { "type": "string" },
+        "mono": { "type": "boolean", "default": false },
+        "status": { "type": "string", "enum": ["running", "done", "failed"] },
+        "addedLines": { "type": "integer", "minimum": 0 },
+        "deletedLines": { "type": "integer", "minimum": 0 },
+        "href": { "type": "string", "format": "uri" }
+      }
+    },
+    "ThinkingTrace": {
+      "type": "object",
+      "required": ["variant", "status", "rows"],
+      "properties": {
+        "variant": { "type": "string", "enum": ["steps", "reasoning", "search", "coding"] },
+        "status": { "type": "string", "enum": ["active", "settled"] },
+        "activeLabel": { "type": "string" },
+        "doneLabel": { "type": "string" },
+        "elapsedMs": { "type": "integer", "minimum": 0 },
+        "icon": { "$ref": "#/$defs/IconKey" },
+        "query": { "type": "string" },
+        "overflowCount": { "type": "integer", "minimum": 0 },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/TraceRow" } }
+      }
+    },
+    "CitationSource": {
+      "type": "object",
+      "required": ["id", "name", "domain"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "domain": { "type": "string" },
+        "href": { "type": "string", "format": "uri" },
+        "iconUri": { "type": "string" }
+      }
+    },
+    "ToolCallItem": {
+      "type": "object",
+      "required": ["id", "icon", "label", "chip", "status"],
+      "properties": {
+        "id": { "type": "string" },
+        "icon": { "$ref": "#/$defs/IconKey" },
+        "label": { "type": "string" },
+        "chip": { "type": "string" },
+        "monoChip": { "type": "boolean", "default": true },
+        "monoDetail": { "type": "boolean", "default": true },
+        "status": { "type": "string", "enum": ["running", "completed", "failed"] },
+        "detail": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["text"],
+            "properties": {
+              "text": { "type": "string" },
+              "tone": { "type": "string", "enum": ["default", "add", "del", "muted"] }
+            }
+          }
+        }
+      }
+    },
+    "FileDiffSummary": {
+      "type": "object",
+      "required": ["path", "add", "del"],
+      "properties": {
+        "path": { "type": "string" },
+        "add": { "type": "integer", "minimum": 0 },
+        "del": { "type": "integer", "minimum": 0 },
+        "previewLines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["text", "tone"],
+            "properties": {
+              "text": { "type": "string" },
+              "tone": { "type": "string", "enum": ["ctx", "add", "del"] }
+            }
+          }
+        }
+      }
+    },
+    "ApprovalQuestion": {
+      "type": "object",
+      "required": ["id", "prompt", "selectionMode", "options"],
+      "properties": {
+        "id": { "type": "string" },
+        "prompt": { "type": "string" },
+        "selectionMode": { "type": "string", "enum": ["single", "multiple"] },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "description": { "type": "string" }
+            }
+          }
+        },
+        "allowCustomText": { "type": "boolean", "default": true },
+        "customPlaceholder": { "type": "string" }
+      }
+    },
+    "ApprovalRequest": {
+      "type": "object",
+      "required": ["id", "questions"],
+      "properties": {
+        "id": { "type": "string" },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ApprovalQuestion" }
+        },
+        "dismissible": { "type": "boolean", "default": true },
+        "status": { "type": "string", "enum": ["pending", "submitted", "dismissed"] }
+      }
+    },
+    "ApprovalResponse": {
+      "type": "object",
+      "required": ["requestId", "answers"],
+      "properties": {
+        "requestId": { "type": "string" },
+        "answers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "selectedOptionIds": { "type": "array", "items": { "type": "string" } },
+              "customText": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "RecommendationSet": {
+      "type": "object",
+      "required": ["title", "options"],
+      "properties": {
+        "title": { "type": "string" },
+        "selectedKey": { "type": "string" },
+        "accepted": { "type": "boolean", "default": false },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["key", "summary", "confidenceLevel", "confidenceLabel", "ctaLabel"],
+            "properties": {
+              "key": { "type": "string" },
+              "summary": { "type": "string" },
+              "shortLabel": { "type": "string" },
+              "confidenceLevel": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "confidenceTone": { "$ref": "#/$defs/Tone" },
+              "confidenceLabel": { "type": "string" },
+              "ctaLabel": { "type": "string" },
+              "ctaVariant": { "type": "string", "enum": ["accent", "primary", "secondary"] }
+            }
+          }
+        }
+      }
+    },
+    "TaskItem": {
+      "type": "object",
+      "required": ["id", "label", "status"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "metric": { "type": "string" },
+        "stepNumber": { "type": "integer", "minimum": 1 },
+        "progress": { "type": "number", "minimum": 0, "maximum": 1 },
+        "status": { "type": "string", "enum": ["pending", "running", "retrying", "failed", "completed"] },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "meta"],
+            "properties": {
+              "label": { "type": "string" },
+              "meta": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "ContextChunk": {
+      "type": "object",
+      "required": ["id", "title", "body", "sourceName"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "charCount": { "type": "integer", "minimum": 0 },
+        "body": { "type": "string" },
+        "sourceName": { "type": "string" },
+        "sourceUri": { "type": "string" },
+        "formatBadge": { "type": "string", "examples": ["PDF", "CSV", "MD", "SQL"] },
+        "tone": { "$ref": "#/$defs/Tone" }
+      }
+    },
+    "TabularDiffProposal": {
+      "type": "object",
+      "required": ["title", "columns", "rows"],
+      "properties": {
+        "title": { "type": "string" },
+        "applied": { "type": "boolean", "default": false },
+        "columns": { "type": "array", "items": { "type": "string" } },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "change", "cells"],
+            "properties": {
+              "id": { "type": "string" },
+              "change": { "type": "string", "enum": ["unchanged", "add", "remove", "modify"] },
+              "included": { "type": "boolean", "default": true },
+              "cells": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "CodeArtifact": {
+      "type": "object",
+      "required": ["filename", "mode"],
+      "properties": {
+        "filename": { "type": "string" },
+        "language": { "type": "string" },
+        "mode": { "type": "string", "enum": ["code", "diff"] },
+        "lines": { "type": "array", "items": { "type": "string" } },
+        "diffRows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "pieces"],
+            "properties": {
+              "oldLine": { "type": ["integer", "null"] },
+              "newLine": { "type": ["integer", "null"] },
+              "type": { "type": "string", "enum": ["ctx", "add", "del"] },
+              "pieces": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["text"],
+                  "properties": {
+                    "text": { "type": "string" },
+                    "change": { "type": "string", "enum": ["add", "del"] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "AgentScreenSession": {
+      "type": "object",
+      "required": ["agentName", "status"],
+      "properties": {
+        "agentName": { "type": "string" },
+        "status": { "type": "string", "enum": ["connecting", "live", "recording", "paused", "offline"] },
+        "streamUri": { "type": "string" },
+        "aspectRatio": { "type": "number", "default": 1.597 },
+        "recordingElapsedSec": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ArtifactPanePayload": {
+      "type": "object",
+      "required": ["mode", "title"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["side-pane", "workspace-main"] },
+        "title": { "type": "string" },
+        "blocks": { "type": "array", "items": { "$ref": "#/$defs/ContentBlock" } }
+      }
+    },
+    "PromptSubmission": {
+      "type": "object",
+      "required": ["text", "modelId"],
+      "properties": {
+        "text": { "type": "string" },
+        "modelId": { "type": "string" },
+        "command": { "type": "string" },
+        "mentions": { "type": "array", "items": { "type": "string" } },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "mimeType": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$description": "Agentic UI Standard (AUI) — Elevation & Shadow Stacks. Combines a 1px hairline ring with smooth multi-layer ambient shadows (from shadow-plugin 2.1.0 + Beautiful UI light/dark overrides) plus explicit 1-2 layer native GPU fallbacks for MyGo / GPUI / NSH.",
+  "elevation": {
+    "hairline": {
+      "$description": "Zero-elevation crisp 1px outer ring (chips, inline pills, dotted canvas, active segmented thumb).",
+      "light": {
+        "ring": { "widthPx": 1, "color": "{color.border.default}" },
+        "layers": [],
+        "nativeFallback": { "borderWidthPx": 1, "borderColor": "{color.border.default}", "shadows": [] }
+      },
+      "dark": {
+        "ring": { "widthPx": 1, "color": "{color.border.default}" },
+        "layers": [],
+        "nativeFallback": { "borderWidthPx": 1, "borderColor": "{color.border.default}", "shadows": [] }
+      }
+    },
+    "btn": {
+      "$description": "Tactile interactive controls — secondary buttons, diff chips, active filter pills, switch thumb.",
+      "light": {
+        "ring": { "widthPx": 1, "color": "{color.border.strong}" },
+        "layers": [
+          { "x": 0, "y": 0, "blur": 4, "spread": 0, "color": "rgba(0, 0, 0, 0.04)" }
+        ],
+        "nativeFallback": {
+          "borderWidthPx": 1,
+          "borderColor": "{color.border.strong}",
+          "shadows": [{ "x": 0, "y": 1, "blur": 3, "spread": 0, "color": "rgba(0, 0, 0, 0.05)" }]
+        }
+      },
+      "dark": {
+        "ring": { "widthPx": 1, "color": "rgba(255, 255, 255, 0.10)" },
+        "layers": [
+          { "x": 0, "y": 1, "blur": 2, "spread": 0, "color": "rgba(0, 0, 0, 0.30)" }
+        ],
+        "nativeFallback": {
+          "borderWidthPx": 1,
+          "borderColor": "rgba(255, 255, 255, 0.10)",
+          "shadows": [{ "x": 0, "y": 1, "blur": 2, "spread": 0, "color": "rgba(0, 0, 0, 0.30)" }]
+        }
+      }
+    },
+    "card": {
+      "$description": "Resting elevated surfaces — ApprovalCard, RecommendationCard, CodeBlock, DiffTable, PromptBar, TaskRows capsules.",
+      "light": {
+        "ring": { "widthPx": 1, "color": "{color.border.default}" },
+        "layers": [
+          { "x": 0, "y": 18, "blur": 47, "spread": 0, "color": "rgba(0, 0, 0, 0.03)" },
+          { "x": 0, "y": 7.5, "blur": 19, "spread": 0, "color": "rgba(0, 0, 0, 0.02)" },
+          { "x": 0, "y": 4, "blur": 10.5, "spread": 0, "color": "rgba(0, 0, 0, 0.02)" },
+          { "x": 0, "y": 2.3, "blur": 5.8, "spread": 0, "color": "rgba(0, 0, 0, 0.01)" },
+          { "x": 0, "y": 1.2, "blur": 3.1, "spread": 0, "color": "rgba(0, 0, 0, 0.01)" },
+          { "x": 0, "y": 0.5, "blur": 1.3, "spread": 0, "color": "rgba(0, 0, 0, 0.01)" }
+        ],
+        "nativeFallback": {
+          "borderWidthPx": 1,
+          "borderColor": "{color.border.default}",
+          "shadows": [
+            { "x": 0, "y": 1, "blur": 3, "spread": 0, "color": "rgba(0, 0, 0, 0.04)" },
+            { "x": 0, "y": 6, "blur": 18, "spread": 0, "color": "rgba(0, 0, 0, 0.05)" }
+          ]
+        }
+      },
+      "dark": {
+        "ring": { "widthPx": 1, "color": "rgba(255, 255, 255, 0.11)" },
+        "layers": [
+          { "x": 0, "y": 1, "blur": 2, "spread": 0, "color": "rgba(0, 0, 0, 0.20)" },
+          { "x": 0, "y": 2, "blur": 6, "spread": 0, "color": "rgba(0, 0, 0, 0.20)" }
+        ],
+        "nativeFallback": {
+          "borderWidthPx": 1,
+          "borderColor": "rgba(255, 255, 255, 0.11)",
+          "shadows": [
+            { "x": 0, "y": 1, "blur": 2, "spread": 0, "color": "rgba(0, 0, 0, 0.20)" },
+            { "x": 0, "y": 2, "blur": 6, "spread": 0, "color": "rgba(0, 0, 0, 0.20)" }
+          ]
+        }
+      }
+    },
+    "raised": {
+      "$description": "Hover-lifted cards, inline command/model pickers, SearchList, FineTuneCard.",
+      "light": {
+        "ring": { "widthPx": 1, "color": "{color.border.default}" },
+        "layers": [
+          { "x": 0, "y": 17.54, "blur": 23.39, "spread": 0, "color": "rgba(0, 0, 0, 0.04)" },
+          { "x": 0, "y": 9.4, "blur": 12.5, "spread": 0, "color": "rgba(0, 0, 0, 0.03)" },
+          { "x": 0, "y": 5.25, "blur": 7, "spread": 0, "color": "rgba(0, 0, 0, 0.02)" },
+          { "x": 0, "y": 2.79, "blur": 3.72, "spread": -2, "color": "rgba(0, 0, 0, 0.01)" },
+          { "x": 0, "y": 1.16, "blur": 1.5, "spread": 0, "color": "rgba(0, 0, 0, 0.01)" }
+        ],
+        "nativeFallback": {
+          "borderWidthPx": 1,
+          "borderColor": "{color.border.default}",
+          "shadows": [
+            { "x": 0, "y": 2, "blur": 6, "spread": 0, "color": "rgba(0, 0, 0, 0.05)" },
+            { "x": 0, "y": 10, "blur": 20, "spread": 0, "color": "rgba(0, 0, 0, 0.07)" }
+          ]
+        }
+      },
+      "dark": {
+        "ring": { "widthPx": 1, "color": "rgba(255, 255, 255, 0.13)" },
+        "layers": [
+          { "x": 0, "y": 2, "blur": 10, "spread": 0, "color": "rgba(0, 0, 0, 0.22)" }
+        ],
+        "nativeFallback": {
+          "borderWidthPx": 1,
+          "borderColor": "rgba(255, 255, 255, 0.13)",
+          "shadows": [{ "x": 0, "y": 2, "blur": 10, "spread": 0, "color": "rgba(0, 0, 0, 0.22)" }]
+        }
+      }
+    },
+    "overlay": {
+      "$description": "Floating portaled surfaces — SelectionActions bar, WorkspaceMenu, ToolChips diff preview, modals, chart tooltips.",
+      "light": {
+        "ring": { "widthPx": 1, "color": "{color.border.default}" },
+        "layers": [
+          { "x": 0, "y": 25, "blur": 50, "spread": 0, "color": "rgba(0, 0, 0, 0.05)" },
+          { "x": 0, "y": 12, "blur": 24, "spread": 0, "color": "rgba(0, 0, 0, 0.04)" },
+          { "x": 0, "y": 6, "blur": 12, "spread": 0, "color": "rgba(0, 0, 0, 0.03)" },
+          { "x": 0, "y": 3, "blur": 6, "spread": 0, "color": "rgba(0, 0, 0, 0.02)" },
+          { "x": 0, "y": 1.5, "blur": 3, "spread": 0, "color": "rgba(0, 0, 0, 0.02)" }
+        ],
+        "nativeFallback": {
+          "borderWidthPx": 1,
+          "borderColor": "{color.border.default}",
+          "shadows": [
+            { "x": 0, "y": 4, "blur": 10, "spread": 0, "color": "rgba(0, 0, 0, 0.06)" },
+            { "x": 0, "y": 16, "blur": 36, "spread": 0, "color": "rgba(0, 0, 0, 0.10)" }
+          ]
+        }
+      },
+      "dark": {
+        "ring": { "widthPx": 1, "color": "rgba(255, 255, 255, 0.15)" },
+        "layers": [
+          { "x": 0, "y": 8, "blur": 28, "spread": 0, "color": "rgba(0, 0, 0, 0.34)" }
+        ],
+        "nativeFallback": {
+          "borderWidthPx": 1,
+          "borderColor": "rgba(255, 255, 255, 0.15)",
+          "shadows": [{ "x": 0, "y": 8, "blur": 28, "spread": 0, "color": "rgba(0, 0, 0, 0.34)" }]
+        }
+      }
+    },
+    "insetField": {
+      "$description": "Recessed input depression shadow.",
+      "light": {
+        "inset": true,
+        "layers": [{ "x": 0, "y": 1, "blur": 2, "spread": 0, "color": "rgba(0, 0, 0, 0.12)" }],
+        "nativeFallback": { "borderWidthPx": 1, "borderColor": "{color.border.strong}", "shadows": [] }
+      },
+      "dark": {
+        "inset": true,
+        "layers": [{ "x": 0, "y": 1, "blur": 2, "spread": 0, "color": "rgba(0, 0, 0, 0.40)" }],
+        "nativeFallback": { "borderWidthPx": 1, "borderColor": "{color.border.strong}", "shadows": [] }
+      }
+    },
+    "filledButtonHighlight": {
+      "$description": "Subtle 1px top inner specular edge on filled primary/accent/success/danger pills.",
+      "inset": true,
+      "layers": [{ "x": 0, "y": 1, "blur": 0, "spread": 0, "color": "rgba(255, 255, 255, 0.14)" }],
+      "nativeFallback": { "note": "Omit or draw 1px top highlight line at 14% white on filled buttons when inset shadow is unsupported." }
+    }
+  }
+}

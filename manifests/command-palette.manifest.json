@@ -1,0 +1,94 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "command-palette",
+  "name": "AuiCommandPalette",
+  "layer": "primitive",
+  "category": "composer-navigation",
+  "status": "stable",
+  "summary": "Global Cmd+K searchable command palette with grouped actions, GlideMenu, and Kbd shortcuts.",
+  "dependencies": [
+    "glide-menu",
+    "kbd"
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "Outer container of AuiCommandPalette",
+      "surface": "color.surface.surface",
+      "radius": "radius.card",
+      "elevation": "elevation.card"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state"
+    }
+  ],
+  "accessibility": {
+    "role": "dialog",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "Mod+K",
+        "action": "Toggle command palette and auto-focus search input"
+      },
+      {
+        "key": "ArrowUp/ArrowDown",
+        "action": "Move highlight across filtered commands"
+      },
+      {
+        "key": "Enter",
+        "action": "Execute highlighted command and close palette"
+      },
+      {
+        "key": "Escape",
+        "action": "Close palette"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  }
+}

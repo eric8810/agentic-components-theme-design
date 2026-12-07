@@ -1,0 +1,88 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "popover",
+  "name": "AuiPopover",
+  "layer": "behavior",
+  "category": "foundation-control",
+  "status": "stable",
+  "summary": "Anchored floating popover and hover-card surface with smooth compositor enter/exit presence transitions.",
+  "dependencies": [],
+  "anatomy": [
+    {
+      "part": "anchor",
+      "role": "Trigger element anchoring the floating panel",
+      "surface": "color.surface.transparent",
+      "radius": "radius.none"
+    },
+    {
+      "part": "panel",
+      "role": "Elevated floating popover card",
+      "surface": "color.surface.surface",
+      "radius": "radius.card"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state with tactile press feedback"
+    }
+  ],
+  "accessibility": {
+    "role": "dialog",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "Escape",
+        "action": "Close anchored popover"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "context-cards",
+  "name": "AuiContextCards",
+  "layer": "primitive",
+  "category": "data-context",
+  "status": "stable",
+  "summary": "Grounded document and ticket context cards displaying source type icons, metadata, and excerpt previews.",
+  "dependencies": [
+    "icon",
+    "chip",
+    "popover"
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "Vertical stack or grid of context cards",
+      "surface": "color.surface.transparent",
+      "radius": "radius.card"
+    },
+    {
+      "part": "card",
+      "role": "Individual source document preview card",
+      "surface": "color.surface.surface",
+      "radius": "radius.card"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state with tactile press feedback"
+    }
+  ],
+  "accessibility": {
+    "role": "list",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "Enter/Space",
+        "action": "Inspect referenced source"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  }
+}

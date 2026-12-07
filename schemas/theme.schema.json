@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-ui.standard/schemas/theme.schema.json",
+  "title": "AUI Theme Token Pack",
+  "description": "Validates any Agentic UI Standard (AUI) color theme file (light, dark, high-contrast, or custom brand themes). Ensures complete semantic coverage across Web (OKLCH/sRGB) and Native GPU (HSLA/RGBA) targets.",
+  "type": "object",
+  "required": ["meta", "color"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$description": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "required": ["id", "name", "appearance", "version"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "appearance": { "type": "string", "enum": ["light", "dark", "high-contrast-light", "high-contrast-dark"] },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "extends": { "type": "string", "description": "Optional base theme id when authoring a delta/brand override theme." }
+      }
+    },
+    "color": {
+      "type": "object",
+      "required": ["surface", "ink", "border", "accent", "semantic", "overlay"],
+      "properties": {
+        "$type": { "const": "color" },
+        "surface": {
+          "type": "object",
+          "required": ["page", "canvas", "surface", "inset", "field", "hover", "hoverStrong"],
+          "properties": {
+            "page": { "$ref": "#/$defs/colorToken" },
+            "canvas": { "$ref": "#/$defs/colorToken" },
+            "surface": { "$ref": "#/$defs/colorToken" },
+            "inset": { "$ref": "#/$defs/colorToken" },
+            "field": { "$ref": "#/$defs/colorToken" },
+            "hover": { "$ref": "#/$defs/colorToken" },
+            "hoverStrong": { "$ref": "#/$defs/colorToken" },
+            "stripeBg": { "$ref": "#/$defs/colorToken" },
+            "stripe": { "$ref": "#/$defs/colorToken" }
+          },
+          "additionalProperties": { "$ref": "#/$defs/colorToken" }
+        },
+        "ink": {
+          "type": "object",
+          "required": ["primary", "secondary", "tertiary", "onPrimary", "onAccent"],
+          "properties": {
+            "primary": { "$ref": "#/$defs/colorToken" },
+            "secondary": { "$ref": "#/$defs/colorToken" },
+            "tertiary": { "$ref": "#/$defs/colorToken" },
+            "onPrimary": { "$ref": "#/$defs/colorToken" },
+            "onAccent": { "$ref": "#/$defs/colorToken" }
+          },
+          "additionalProperties": { "$ref": "#/$defs/colorToken" }
+        },
+        "border": {
+          "type": "object",
+          "required": ["default", "strong", "soft", "grid"],
+          "properties": {
+            "default": { "$ref": "#/$defs/colorToken" },
+            "strong": { "$ref": "#/$defs/colorToken" },
+            "soft": { "$ref": "#/$defs/colorToken" },
+            "grid": { "$ref": "#/$defs/colorToken" }
+          },
+          "additionalProperties": { "$ref": "#/$defs/colorToken" }
+        },
+        "accent": {
+          "type": "object",
+          "required": ["default", "ink", "tint"],
+          "properties": {
+            "default": { "$ref": "#/$defs/colorToken" },
+            "ink": { "$ref": "#/$defs/colorToken" },
+            "tint": { "$ref": "#/$defs/colorToken" }
+          },
+          "additionalProperties": { "$ref": "#/$defs/colorToken" }
+        },
+        "semantic": {
+          "type": "object",
+          "required": ["success", "successTint", "warning", "warningTint", "danger", "dangerTint"],
+          "properties": {
+            "success": { "$ref": "#/$defs/colorToken" },
+            "successTint": { "$ref": "#/$defs/colorToken" },
+            "warning": { "$ref": "#/$defs/colorToken" },
+            "warningTint": { "$ref": "#/$defs/colorToken" },
+            "danger": { "$ref": "#/$defs/colorToken" },
+            "dangerTint": { "$ref": "#/$defs/colorToken" },
+            "info": { "$ref": "#/$defs/colorToken" },
+            "infoTint": { "$ref": "#/$defs/colorToken" }
+          },
+          "additionalProperties": { "$ref": "#/$defs/colorToken" }
+        },
+        "overlay": {
+          "type": "object",
+          "required": ["tooltipBg", "tooltipFg", "tooltipMuted", "tooltipBorder", "scrim"],
+          "properties": {
+            "tooltipBg": { "$ref": "#/$defs/colorToken" },
+            "tooltipFg": { "$ref": "#/$defs/colorToken" },
+            "tooltipMuted": { "$ref": "#/$defs/colorToken" },
+            "tooltipBorder": { "$ref": "#/$defs/colorToken" },
+            "scrim": { "$ref": "#/$defs/colorToken" }
+          },
+          "additionalProperties": { "$ref": "#/$defs/colorToken" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "colorToken": {
+      "type": "object",
+      "required": ["$value"],
+      "properties": {
+        "$value": {
+          "type": "string",
+          "description": "Primary color string (OKLCH recommended, e.g. 'oklch(0.626 0.205 254.947)' or hex)."
+        },
+        "$type": { "const": "color" },
+        "$description": { "type": "string" },
+        "$extensions": {
+          "type": "object",
+          "properties": {
+            "aui": {
+              "type": "object",
+              "required": ["srgbHex", "hsla"],
+              "properties": {
+                "srgbHex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+                "alpha": { "type": "number", "minimum": 0, "maximum": 1 },
+                "hsla": {
+                  "type": "array",
+                  "prefixItems": [
+                    { "type": "number", "minimum": 0, "maximum": 1 },
+                    { "type": "number", "minimum": 0, "maximum": 1 },
+                    { "type": "number", "minimum": 0, "maximum": 1 },
+                    { "type": "number", "minimum": 0, "maximum": 1 }
+                  ],
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "description": "Normalized [h, s, l, a] in [0..1] for GPUI Hsla and shader pipelines."
+                },
+                "oklch": {
+                  "type": "array",
+                  "prefixItems": [
+                    { "type": "number", "minimum": 0, "maximum": 1 },
+                    { "type": "number", "minimum": 0, "maximum": 0.5 },
+                    { "type": "number", "minimum": 0, "maximum": 360 },
+                    { "type": "number", "minimum": 0, "maximum": 1 }
+                  ],
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "description": "Numeric [L, C, H_deg, alpha] for MyGo ui.Oklch() and programmatic mixing."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

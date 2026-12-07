@@ -1,0 +1,8 @@
+{
+  "name": "Ice Cream Harness · NSH",
+  "id": "dev.agenticui.nsh.harness",
+  "appearance": "system",
+  "theme": "theme.json",
+  "rust": ".",
+  "root": "App"
+}

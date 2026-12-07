@@ -1,0 +1,86 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "icon",
+  "name": "AuiIcon",
+  "layer": "atom",
+  "category": "foundation-control",
+  "status": "stable",
+  "summary": "Unified 90-icon 24x24 vector SVG renderer driven by tokens/icons.tokens.json with zero Unicode placeholder glyphs.",
+  "dependencies": [],
+  "anatomy": [
+    {
+      "part": "svg",
+      "role": "24x24 vector path rendered via native SVG engine",
+      "surface": "color.surface.transparent",
+      "radius": "radius.none"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state with tactile press feedback"
+    }
+  ],
+  "accessibility": {
+    "role": "img",
+    "liveRegion": "off",
+    "keyboard": [],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "adapted",
+      "degradation": "ASCII/NerdFont semantic fallback glyph table"
+    }
+  },
+  "variants": {
+    "size": [
+      "12px",
+      "14px",
+      "16px",
+      "20px",
+      "24px"
+    ]
+  }
+}

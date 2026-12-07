@@ -1,0 +1,8 @@
+{
+  "name": "AUI Component Gallery · NSH",
+  "id": "dev.agenticui.nsh.gallery",
+  "appearance": "system",
+  "theme": "theme.json",
+  "rust": ".",
+  "root": "App"
+}

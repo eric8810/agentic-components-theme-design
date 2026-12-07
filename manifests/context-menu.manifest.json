@@ -1,0 +1,110 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "context-menu",
+  "name": "AuiContextMenu",
+  "layer": "behavior",
+  "category": "foundation-control",
+  "status": "stable",
+  "summary": "Desktop right-click, Shift+F10, and touch long-press context menu wrapping nsh-base with icons, Kbd shortcuts, separators, and destructive items.",
+  "dependencies": [
+    "icon",
+    "kbd",
+    "divider"
+  ],
+  "anatomy": [
+    {
+      "part": "trigger",
+      "role": "Wrapped target region accepting secondary click",
+      "surface": "color.surface.transparent",
+      "radius": "radius.none"
+    },
+    {
+      "part": "menu",
+      "role": "Floating elevated menu panel",
+      "surface": "color.surface.surface",
+      "radius": "radius.card"
+    },
+    {
+      "part": "item",
+      "role": "Actionable menu row with optional icon and shortcut",
+      "surface": "color.surface.transparent",
+      "radius": "radius.chip"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state with tactile press feedback"
+    }
+  ],
+  "accessibility": {
+    "role": "menu",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "Shift+F10",
+        "action": "Open context menu"
+      },
+      {
+        "key": "ArrowUp/ArrowDown",
+        "action": "Move focus across menu items"
+      },
+      {
+        "key": "Enter",
+        "action": "Execute focused menu item"
+      },
+      {
+        "key": "Escape",
+        "action": "Dismiss context menu"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  }
+}

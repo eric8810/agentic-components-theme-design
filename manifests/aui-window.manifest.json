@@ -1,0 +1,84 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "aui-window",
+  "name": "AuiWindow",
+  "layer": "harness",
+  "category": "workspace-shell",
+  "status": "stable",
+  "summary": "Ergonomic NSH Window Model v2 native desktop window shell configuring title, default dimensions, placement, and quit mode.",
+  "dependencies": [
+    "aui-root"
+  ],
+  "anatomy": [
+    {
+      "part": "window",
+      "role": "Native OS desktop window frame",
+      "surface": "color.surface.canvas",
+      "radius": "radius.window"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state with tactile press feedback"
+    }
+  ],
+  "accessibility": {
+    "role": "application",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "Mod+W",
+        "action": "Close window"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "adapted",
+      "degradation": "Full-terminal viewport frame"
+    }
+  }
+}

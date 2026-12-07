@@ -1,0 +1,175 @@
+@import "../theme/tokens.gen.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  background: var(--aui-canvas);
+  color: var(--aui-ink);
+  font-family: var(--aui-font-sans);
+  font-feature-settings: "cv11", "ss01";
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+}
+
+::selection {
+  background: var(--aui-accent-tint);
+  color: var(--aui-ink);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--aui-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono {
+  font-family: var(--aui-font-mono);
+}
+
+/* Optical card padding presets */
+.aui-card {
+  background: var(--aui-surface);
+  border-radius: var(--aui-radius-card);
+  box-shadow: var(--aui-shadow-card);
+  overflow: hidden;
+}
+.aui-card-bar {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--aui-line);
+}
+.aui-card-pad {
+  padding: 12px;
+}
+.aui-card-footer {
+  padding: 10px;
+}
+.aui-icon-btn {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--aui-radius-control);
+  color: var(--aui-ink-3);
+  transition: background-color 100ms ease, color 100ms ease, transform 150ms ease;
+}
+.aui-icon-btn:hover {
+  background: var(--aui-hover);
+  color: var(--aui-ink);
+}
+.aui-icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* Shared AUI motion primitives */
+@keyframes aui-shimmer {
+  from { background-position: 150% center; }
+  to { background-position: -50% center; }
+}
+@keyframes aui-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes aui-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes aui-pop-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes aui-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes aui-pixel-on {
+  0%, 100% { opacity: 0.15; }
+  18%, 42% { opacity: 1; }
+  62% { opacity: 0.15; }
+}
+@keyframes aui-caret-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.aui-shimmer {
+  display: inline-block;
+  background-image: linear-gradient(90deg, var(--aui-ink-3) 35%, var(--aui-ink) 50%, var(--aui-ink-3) 65%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: aui-shimmer 1.4s linear infinite;
+}
+
+.aui-stream-tail {
+  filter: blur(1.4px);
+  -webkit-mask-image: linear-gradient(to right, #000 20%, rgba(0, 0, 0, 0.2));
+  mask-image: linear-gradient(to right, #000 20%, rgba(0, 0, 0, 0.2));
+}
+
+.aui-stream-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  border-radius: 1px;
+  background: var(--aui-ink);
+  vertical-align: text-bottom;
+  animation: aui-caret-blink 1s step-end infinite;
+}
+.aui-stream-caret.is-streaming {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .aui-stream-tail {
+    filter: none;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}

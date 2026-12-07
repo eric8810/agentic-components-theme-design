@@ -1,0 +1,82 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "artifact-viewer",
+  "name": "AuiArtifactViewer",
+  "layer": "primitive",
+  "category": "multimodal-artifact",
+  "status": "stable",
+  "summary": "Multi-version artifact viewer with v1/v2 switcher and Preview/Source/Diff tabs.",
+  "dependencies": [
+    "tabs",
+    "code-block"
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "Outer container of AuiArtifactViewer",
+      "surface": "color.surface.surface",
+      "radius": "radius.card",
+      "elevation": "elevation.card"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state"
+    }
+  ],
+  "accessibility": {
+    "role": "region",
+    "liveRegion": "polite",
+    "keyboard": [
+      {
+        "key": "ArrowLeft/ArrowRight",
+        "action": "Switch Preview/Source/Diff"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  }
+}

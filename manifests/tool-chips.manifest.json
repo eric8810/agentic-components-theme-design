@@ -1,0 +1,93 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "tool-chips",
+  "name": "AuiToolChips",
+  "layer": "primitive",
+  "category": "agent-execution",
+  "status": "stable",
+  "summary": "Compact collapsible summary of agent tool invocations expanding into individual call/result chips.",
+  "dependencies": [
+    "icon",
+    "chip",
+    "status-pill"
+  ],
+  "anatomy": [
+    {
+      "part": "summary",
+      "role": "Interactive count pill with rotating chevron",
+      "surface": "color.surface.inset",
+      "radius": "radius.pill"
+    },
+    {
+      "part": "list",
+      "role": "Collapsible list of tool call chips",
+      "surface": "color.surface.transparent",
+      "radius": "radius.control"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state with tactile press feedback"
+    }
+  ],
+  "accessibility": {
+    "role": "region",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "Enter/Space",
+        "action": "Expand or collapse tool calls"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  },
+  "protocolBinding": "#/$defs/ContentBlock"
+}

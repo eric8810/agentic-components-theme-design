@@ -1,0 +1,223 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$description": "Agentic UI Standard (AUI) — Core platform-agnostic design tokens distilled from Beautiful UI (MIT). Contains geometry, spacing, radii, typography, motion, z-index, iconography, and optional tactile audio cues.",
+  "meta": {
+    "standard": "agentic-ui-standard",
+    "version": "1.0.0",
+    "sourceReference": "https://github.com/slev12397/beautiful-ui",
+    "gridUnitPx": 4
+  },
+  "spacing": {
+    "$type": "dimension",
+    "0": { "$value": { "value": 0, "unit": "px" } },
+    "0.5": { "$value": { "value": 2, "unit": "px" }, "$description": "Segmented track inset, micro gap" },
+    "1": { "$value": { "value": 4, "unit": "px" }, "$description": "Tight chip/tag gap, badge padding" },
+    "1.5": { "$value": { "value": 6, "unit": "px" }, "$description": "Inline icon-to-label gap, compact bar inset" },
+    "2": { "$value": { "value": 8, "unit": "px" }, "$description": "Standard control gap, sidebar gutter" },
+    "2.5": { "$value": { "value": 10, "unit": "px" }, "$description": "Card bar/footer vertical padding, pane gap" },
+    "3": { "$value": { "value": 12, "unit": "px" }, "$description": "Canonical card padding, table cell horizontal padding" },
+    "4": { "$value": { "value": 16, "unit": "px" }, "$description": "Section/inspector padding, code header horizontal padding" },
+    "5": { "$value": { "value": 20, "unit": "px" }, "$description": "Artifact reveal vertical offset" },
+    "6": { "$value": { "value": 24, "unit": "px" }, "$description": "Section gap, floating composer bottom margin" },
+    "8": { "$value": { "value": 32, "unit": "px" }, "$description": "Thread turn gap, empty-state horizontal padding" }
+  },
+  "opticalPadding": {
+    "$description": "Shared optical padding presets for compact cards and surfaces (prevents per-component 10/12/14px drift).",
+    "cardPad": { "$type": "dimension", "$value": { "value": 12, "unit": "px" }, "$description": "Main body padding of a card (.primitive-card-pad)" },
+    "cardBar": {
+      "$description": "Header bar padding (.primitive-card-bar)",
+      "y": { "$type": "dimension", "$value": { "value": 10, "unit": "px" } },
+      "x": { "$type": "dimension", "$value": { "value": 12, "unit": "px" } }
+    },
+    "cardFooter": { "$type": "dimension", "$value": { "value": 10, "unit": "px" }, "$description": "Action footer padding (.primitive-card-footer)" },
+    "tableCell": {
+      "$description": "Compact data/diff table cell padding (.primitive-table-cell)",
+      "y": { "$type": "dimension", "$value": { "value": 10, "unit": "px" } },
+      "x": { "$type": "dimension", "$value": { "value": 12, "unit": "px" } }
+    },
+    "spreadsheetRowHeight": { "$type": "dimension", "$value": { "value": 35, "unit": "px" }, "$description": "Dense CRM/spreadsheet row height" }
+  },
+  "sizing": {
+    "$type": "dimension",
+    "iconButton": { "$value": { "value": 28, "unit": "px" }, "$description": "Standard square icon button (.primitive-icon-button)" },
+    "controlXs": { "$value": { "value": 24, "unit": "px" }, "$description": "Compact micro-action / status pill height" },
+    "controlSm": { "$value": { "value": 27, "unit": "px" }, "$description": "Canonical action pill button height" },
+    "controlMd": { "$value": { "value": 32, "unit": "px" }, "$description": "Toolbar button, segmented control, sidebar row height" },
+    "controlLg": { "$value": { "value": 36, "unit": "px" }, "$description": "Floating selection bar, theme toggle height" },
+    "headerBar": { "$value": { "value": 44, "unit": "px" }, "$description": "Window/pane header and tab bar height" },
+    "sidebarExpanded": { "$value": { "value": 224, "unit": "px" }, "$description": "Expanded navigation rail width" },
+    "sidebarCollapsed": { "$value": { "value": 52, "unit": "px" }, "$description": "Collapsed icon-only navigation rail width (icon centered at x=26)" },
+    "artifactPane": { "$value": { "value": 360, "unit": "px" }, "$description": "Default right-hand artifact side pane width" },
+    "inspectorPane": { "$value": { "value": 400, "unit": "px" }, "$description": "Workspace docked chat / property inspector width" },
+    "readingColumnMax": { "$value": { "value": 720, "unit": "px" }, "$description": "Maximum measure for conversational reading column" }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$description": "Tight, disciplined geometric corner hierarchy. Concentric inner radius rule: R_inner = max(0, R_outer - inset).",
+    "micro": { "$value": { "value": 4, "unit": "px" }, "$description": "Inline favicon badges, focus rings, compact counters" },
+    "chip": { "$value": { "value": 6, "unit": "px" }, "$description": "Tool chips, code tokens, menu hover rows, checkboxes" },
+    "control": { "$value": { "value": 8, "unit": "px" }, "$description": "Buttons, inputs, sidebar rows, tabs, icon buttons" },
+    "card": { "$value": { "value": 10, "unit": "px" }, "$description": "Cards, popovers, tables, code blocks, approval cards" },
+    "window": { "$value": { "value": 14, "unit": "px" }, "$description": "App panes, chat panels, workspace menus, expanded task capsules" },
+    "modal": { "$value": { "value": 16, "unit": "px" }, "$description": "Full-screen modal frames (e.g. expanded AgentScreen)" },
+    "node": { "$value": { "value": 18, "unit": "px" }, "$description": "Flowchart canvas node cards" },
+    "composerTall": { "$value": { "value": 22, "unit": "px" }, "$description": "Hero/tall multiline PromptBar container" },
+    "pill": { "$value": { "value": 9999, "unit": "px" }, "$description": "Action pills, status pills, switches, segmented controls, avatars" }
+  },
+  "borderWidth": {
+    "$type": "dimension",
+    "hairline": { "$value": { "value": 1, "unit": "px" }, "$description": "Canonical solid 1px hairline border (logical px; snap to device pixel on non-retina)" },
+    "focus": { "$value": { "value": 2, "unit": "px" }, "$description": "Keyboard focus indicator stroke" },
+    "accentBar": { "$value": { "value": 3, "unit": "px" }, "$description": "Diff gutter / vertical callout stripe" }
+  },
+  "typography": {
+    "fontFamily": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "sans-serif"],
+        "$description": "Primary UI typeface with OpenType features cv11 and ss01 enabled where supported, plus CJK system fallbacks."
+      },
+      "mono": {
+        "$value": ["JetBrains Mono", "ui-monospace", "SF Mono", "Cascadia Mono", "Menlo", "Consolas", "monospace"],
+        "$description": "Code blocks, diff counters, elapsed timers, file paths, and inline code chips."
+      }
+    },
+    "openTypeFeatures": {
+      "sans": ["cv11", "ss01"],
+      "numeric": ["tnum"],
+      "$description": "cv11 (single-story a), ss01 (disambiguated digits); apply tabular-nums (tnum) to all counters, timers, metrics, and table numbers."
+    },
+    "scale": {
+      "micro": {
+        "$type": "typography",
+        "$value": { "fontFamily": "{typography.fontFamily.sans}", "fontSize": { "value": 11, "unit": "px" }, "fontWeight": 500, "lineHeight": 1.35, "letterSpacing": { "value": 0.01, "unit": "em" } },
+        "$description": "Section kickers, keyboard hints, table counters, compact tags"
+      },
+      "caption": {
+        "$type": "typography",
+        "$value": { "fontFamily": "{typography.fontFamily.sans}", "fontSize": { "value": 12, "unit": "px" }, "fontWeight": 400, "lineHeight": 1.45, "letterSpacing": { "value": 0, "unit": "em" } },
+        "$description": "Metadata, secondary labels, timestamps, model picker tags"
+      },
+      "compact": {
+        "$type": "typography",
+        "$value": { "fontFamily": "{typography.fontFamily.sans}", "fontSize": { "value": 12.5, "unit": "px" }, "fontWeight": 400, "lineHeight": 1.5, "letterSpacing": { "value": -0.005, "unit": "em" } },
+        "$description": "Dense tool rows, trace steps, chunk bodies, tab labels"
+      },
+      "ui": {
+        "$type": "typography",
+        "$value": { "fontFamily": "{typography.fontFamily.sans}", "fontSize": { "value": 13, "unit": "px" }, "fontWeight": 400, "lineHeight": 1.5, "letterSpacing": { "value": -0.01, "unit": "em" } },
+        "$description": "Canonical component body text, streaming answers, table cells, inputs"
+      },
+      "body": {
+        "$type": "typography",
+        "$value": { "fontFamily": "{typography.fontFamily.sans}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": 400, "lineHeight": 1.5, "letterSpacing": { "value": -0.01, "unit": "em" } },
+        "$description": "Base document body, card titles (weight 500-600), sidebar rows, tall composer"
+      },
+      "metric": {
+        "$type": "typography",
+        "$value": { "fontFamily": "{typography.fontFamily.sans}", "fontSize": { "value": 17, "unit": "px" }, "fontWeight": 600, "lineHeight": 1.25, "letterSpacing": { "value": -0.01, "unit": "em" } },
+        "$description": "Inline insight deltas and primary KPI numbers (always tabular-nums)"
+      },
+      "heading": {
+        "$type": "typography",
+        "$value": { "fontFamily": "{typography.fontFamily.sans}", "fontSize": { "value": 20, "unit": "px" }, "fontWeight": 600, "lineHeight": 1.25, "letterSpacing": { "value": -0.015, "unit": "em" } },
+        "$description": "Hero card totals and section headers"
+      },
+      "display": {
+        "$type": "typography",
+        "$value": { "fontFamily": "{typography.fontFamily.sans}", "fontSize": { "value": 26, "unit": "px" }, "fontWeight": 400, "lineHeight": 1.2, "letterSpacing": { "value": -0.02, "unit": "em" } },
+        "$description": "Empty-state greeting display headline (uses ink-3 + ink contrast, not heavy weight)"
+      },
+      "code": {
+        "$type": "typography",
+        "$value": { "fontFamily": "{typography.fontFamily.mono}", "fontSize": { "value": 12.5, "unit": "px" }, "fontWeight": 400, "lineHeight": 1.65, "letterSpacing": { "value": 0, "unit": "em" } },
+        "$description": "CodeBlock listing and unified diff rows"
+      },
+      "codeChip": {
+        "$type": "typography",
+        "$value": { "fontFamily": "{typography.fontFamily.mono}", "fontSize": { "value": 11.5, "unit": "px" }, "fontWeight": 400, "lineHeight": 1.35, "letterSpacing": { "value": 0, "unit": "em" } },
+        "$description": "Inline tool chips, file-diff chips, mono metadata"
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "instant": { "$value": { "value": 100, "unit": "ms" }, "$description": "Icon hover color, tab highlight, button hover" },
+      "fast": { "$value": { "value": 150, "unit": "ms" }, "$description": "Tactile press scale, border/focus color, small popover exit" },
+      "normal": { "$value": { "value": 200, "unit": "ms" }, "$description": "Pop-in menus, segmented thumb slide, switch toggle" },
+      "glide": { "$value": { "value": 220, "unit": "ms" }, "$description": "GlideMenu hover indicator travel" },
+      "sidebar": { "$value": { "value": 280, "unit": "ms" }, "$description": "Sidebar rail width collapse/expand; link underline reveal" },
+      "expand": { "$value": { "value": 300, "unit": "ms" }, "$description": "Accordion/trace height reveal, task capsule radius morph" },
+      "morph": { "$value": { "value": 360, "unit": "ms" }, "$description": "ApprovalCard question stack slide, SelectionActions width morph" },
+      "enter": { "$value": { "value": 400, "unit": "ms" }, "$description": "Card and artifact fade-up entrance" },
+      "heroReveal": { "$value": { "value": 800, "unit": "ms" }, "$description": "Home empty-state blur-and-rise storyboard" },
+      "shimmerFast": { "$value": { "value": 1400, "unit": "ms" }, "$description": "Active agent thinking/loading label shimmer loop" },
+      "shimmerSlow": { "$value": { "value": 1800, "unit": "ms" }, "$description": "Ambient inline Shimmer atom loop" }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "outStrong": { "$value": [0.23, 1, 0.32, 1], "$description": "Canonical snappy deceleration for almost all UI entrances, glides, and collapses" },
+      "inOutStrong": { "$value": [0.77, 0, 0.175, 1], "$description": "Anchor repositioning (e.g., floating selection bar following text reflow)" },
+      "link": { "$value": [0.16, 1, 0.3, 1], "$description": "Expo-like smooth ease for sidebar rail, hero reveal, allocation fill, animated underline" },
+      "slide": { "$value": [0.22, 1, 0.36, 1], "$description": "Vertical stack transitions (ApprovalCard question viewport)" },
+      "odometer": { "$value": [0.4, 0, 0.2, 1], "$description": "Rolling digit transition" }
+    },
+    "tactile": {
+      "pressScale": { "$type": "number", "$value": 0.96, "$description": "Active press scale for primary/secondary buttons and action pills" },
+      "pressScaleIcon": { "$type": "number", "$value": 0.94, "$description": "Active press scale for compact square/round icon buttons" },
+      "pressScaleRow": { "$type": "number", "$value": 0.98, "$description": "Subtle press scale for full-width sidebar rows and wide CTA bars" },
+      "fadeUpOffsetPx": { "$type": "dimension", "$value": { "value": 8, "unit": "px" }, "$description": "Default vertical rise distance for fade-up entrances" },
+      "popInScale": { "$type": "number", "$value": 0.95, "$description": "Initial scale for pop-in menus, badges, and tooltips" }
+    },
+    "reducedMotionPolicy": {
+      "disableTransitions": true,
+      "freezePixelLoaderToDim": true,
+      "keepElapsedTimersRunning": true,
+      "disableStreamBlurTail": true,
+      "disableCelebrationShaders": true
+    }
+  },
+  "zIndex": {
+    "$type": "number",
+    "base": { "$value": 0 },
+    "stickyCell": { "$value": 2, "$description": "Pinned first column in scrollable grids" },
+    "stickyFooter": { "$value": 4 },
+    "stickyHeader": { "$value": 5 },
+    "stickyCorner": { "$value": 7, "$description": "Top-left pinned header intersection" },
+    "inlinePopover": { "$value": 10, "$description": "Composer menus, selection bar" },
+    "nodeDropdown": { "$value": 20, "$description": "Canvas node inline dropdowns" },
+    "toolbarMenu": { "$value": 30, "$description": "Table filter/sort/config submenus" },
+    "portalOverlay": { "$value": 50, "$description": "Portaled diff previews, workspace switchers, property popovers" },
+    "modal": { "$value": 100, "$description": "Full-screen AgentScreen viewer and blocking dialogs" }
+  },
+  "iconography": {
+    "gridSizePx": 24,
+    "sizes": {
+      "xs": 11,
+      "sm": 13,
+      "md": 15,
+      "nav": 18
+    },
+    "strokeWidth": {
+      "default": 1.8,
+      "medium": 2.0,
+      "emphasis": 2.2,
+      "microCheck": 2.5
+    },
+    "lineCap": "round",
+    "lineJoin": "round",
+    "note": "Icons MUST be referenced by semantic capability key (not tied to commercial @central-icons-react); see spec/02-theme-and-tokens.md#icon-contract."
+  },
+  "audioCues": {
+    "$description": "Optional, opt-in tactile Web/Native audio feedback cues (masterVolume: 0.32, muted when reduced-feedback or user-disabled).",
+    "masterVolume": 0.32,
+    "cues": {
+      "press": { "intent": "Default interactive button click", "durationMs": 30, "character": "Crisp highpass noise transient + 680Hz sine pluck" },
+      "tick": { "intent": "Switches, tabs, checkboxes, radios, text input focus", "durationMs": 28, "character": "Bandpass 2100Hz square micro-tick" },
+      "release": { "intent": "Dismiss, close, collapse, cancel, delete actions", "durationMs": 55, "character": "Lowpass 1600Hz soft noise clack" },
+      "page": { "intent": "Links and route navigation", "durationMs": 140, "character": "430Hz->640Hz upward sine blip" },
+      "pulse": { "intent": "Primary submit/send/create/save actions", "durationMs": 170, "character": "330Hz lowpass rounded sine pulse" }
+    }
+  }
+}

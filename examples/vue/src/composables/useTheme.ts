@@ -1,0 +1,38 @@
+import { ref, onMounted } from "vue";
+
+export type Appearance = "light" | "dark";
+
+const STORAGE_KEY = "aui-vue-theme";
+
+export function useTheme() {
+  const appearance = ref<Appearance>("dark");
+
+  onMounted(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const next: Appearance = saved === "light" ? "light" : "dark";
+      appearance.value = next;
+      document.documentElement.classList.toggle("dark", next === "dark");
+    } catch {
+      document.documentElement.classList.add("dark");
+    }
+  });
+
+  function setAppearance(next: Appearance) {
+    if (appearance.value === next) return;
+    appearance.value = next;
+    const root = document.documentElement;
+    root.classList.add("aui-theme-switching");
+    root.classList.toggle("dark", next === "dark");
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => root.classList.remove("aui-theme-switching")),
+    );
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // ignore storage failure
+    }
+  }
+
+  return { appearance, setAppearance };
+}

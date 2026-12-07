@@ -1,0 +1,81 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "file-tree",
+  "name": "AuiFileTree",
+  "layer": "primitive",
+  "category": "workspace-shell",
+  "status": "stable",
+  "summary": "Hierarchical workspace explorer with indent rails, vector file icons, and Git/AI status indicators.",
+  "dependencies": [
+    "icon"
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "Outer container of AuiFileTree",
+      "surface": "color.surface.surface",
+      "radius": "radius.card",
+      "elevation": "elevation.card"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state"
+    }
+  ],
+  "accessibility": {
+    "role": "tree",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "Enter/Space",
+        "action": "Expand folder or open file"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "full",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  }
+}

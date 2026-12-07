@@ -1,0 +1,88 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "switch",
+  "name": "AuiSwitch",
+  "layer": "atom",
+  "category": "foundation-control",
+  "status": "stable",
+  "summary": "Spring-animated binary toggle switch backed by nsh-base headless state and keyboard interaction.",
+  "dependencies": [],
+  "anatomy": [
+    {
+      "part": "track",
+      "role": "Pill toggle track",
+      "surface": "color.surface.inset",
+      "radius": "radius.pill"
+    },
+    {
+      "part": "thumb",
+      "role": "Spring-animated sliding circular thumb",
+      "surface": "color.surface.surface",
+      "radius": "radius.pill"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "unchecked",
+      "visualDiff": "Inset track with left-aligned thumb"
+    },
+    {
+      "name": "checked",
+      "visualDiff": "Accent track with right-aligned spring thumb"
+    },
+    {
+      "name": "disabled",
+      "visualDiff": "Reduced opacity non-interactive switch"
+    }
+  ],
+  "accessibility": {
+    "role": "switch",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "Space/Enter",
+        "action": "Toggle checked state"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  }
+}

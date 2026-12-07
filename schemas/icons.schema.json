@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aui.standard/schemas/icons.schema.json",
+  "title": "Agentic UI Standard — Vector Icon Catalog Schema",
+  "type": "object",
+  "required": ["meta", "icons"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$description": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "required": ["standard", "version", "viewBox", "defaultStrokeWidth", "lineCap", "lineJoin"],
+      "properties": {
+        "standard": { "type": "string" },
+        "version": { "type": "string" },
+        "viewBox": { "type": "number", "minimum": 8 },
+        "defaultStrokeWidth": { "type": "number", "minimum": 0 },
+        "lineCap": { "enum": ["round", "butt", "square"] },
+        "lineJoin": { "enum": ["round", "miter", "bevel"] }
+      }
+    },
+    "icons": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["category", "strokeWidth", "strokes", "fills"],
+        "properties": {
+          "category": { "type": "string" },
+          "strokeWidth": { "type": "number", "minimum": 0 },
+          "strokes": { "type": "array", "items": { "type": "string" } },
+          "fills": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

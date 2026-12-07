@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aui.standard/schemas/motion.schema.json",
+  "title": "Agentic UI Standard — Motion & Storyboard Choreography Schema",
+  "type": "object",
+  "required": ["meta", "springs", "easings", "durationsMs", "tactile", "pixelLoader", "storyboards"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$description": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "required": ["standard", "version"],
+      "properties": {
+        "standard": { "type": "string" },
+        "version": { "type": "string" }
+      }
+    },
+    "springs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["responseMs", "dampingRatio"],
+        "properties": {
+          "responseMs": { "type": "number", "exclusiveMinimum": 0 },
+          "dampingRatio": { "type": "number", "exclusiveMinimum": 0 },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "easings": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": { "type": "number" }
+      }
+    },
+    "durationsMs": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0 }
+    },
+    "tactile": { "type": "object" },
+    "pixelLoader": { "type": "object" },
+    "storyboards": { "type": "object" }
+  }
+}

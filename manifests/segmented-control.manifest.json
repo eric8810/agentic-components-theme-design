@@ -1,0 +1,100 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "segmented-control",
+  "name": "AuiSegmentedControl",
+  "layer": "atom",
+  "category": "foundation-control",
+  "status": "stable",
+  "summary": "Mutually exclusive segmented pill control featuring a compositor .follow() spring sliding thumb.",
+  "dependencies": [
+    "icon"
+  ],
+  "anatomy": [
+    {
+      "part": "track",
+      "role": "Inset pill rail container",
+      "surface": "color.surface.inset",
+      "radius": "radius.control"
+    },
+    {
+      "part": "thumb",
+      "role": "Compositor .follow() animated active surface indicator",
+      "surface": "color.surface.surface",
+      "radius": "radius.chip"
+    },
+    {
+      "part": "option",
+      "role": "Individual selectable segment button",
+      "surface": "color.surface.transparent",
+      "radius": "radius.chip"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state with tactile press feedback"
+    }
+  ],
+  "accessibility": {
+    "role": "radiogroup",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "ArrowLeft/ArrowRight",
+        "action": "Switch active segment"
+      },
+      {
+        "key": "Enter/Space",
+        "action": "Confirm focused segment"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  }
+}

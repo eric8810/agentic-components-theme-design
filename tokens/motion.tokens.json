@@ -1,0 +1,133 @@
+{
+  "$schema": "../schemas/motion.schema.json",
+  "$description": "Agentic UI Standard (AUI) — Native compositor motion presets, spring physics, wavefront grids, and harness storyboard choreography tokens distilled from Beautiful UI.",
+  "meta": {
+    "standard": "agentic-ui-standard",
+    "version": "1.1.0"
+  },
+  "springs": {
+    "press": {
+      "responseMs": 140,
+      "dampingRatio": 0.82,
+      "description": "Tactile button/chip active press bounce"
+    },
+    "control": {
+      "responseMs": 180,
+      "dampingRatio": 1.0,
+      "description": "Critically damped height reveal for Collapsible/ThinkingState/ToolChips (no overshoot)"
+    },
+    "popIn": {
+      "responseMs": 200,
+      "dampingRatio": 0.88,
+      "description": "Menus, popovers, source chips, badges"
+    },
+    "glide": {
+      "responseMs": 220,
+      "dampingRatio": 0.92,
+      "description": "GlideMenu hover pill & segmented thumb slide"
+    },
+    "slide": {
+      "responseMs": 280,
+      "dampingRatio": 0.94,
+      "description": "ApprovalCard question viewport vertical stack & rolling odometer"
+    },
+    "sidebar": {
+      "responseMs": 280,
+      "dampingRatio": 1.0,
+      "description": "Sidebar rail 224px <-> 52px collapse/expand"
+    },
+    "enter": {
+      "responseMs": 360,
+      "dampingRatio": 0.95,
+      "description": "Artifact card, pane, and message fade-up entrance"
+    }
+  },
+  "easings": {
+    "outStrong": [0.23, 1.0, 0.32, 1.0],
+    "inOutStrong": [0.77, 0.0, 0.175, 1.0],
+    "link": [0.16, 1.0, 0.3, 1.0],
+    "slide": [0.22, 1.0, 0.36, 1.0],
+    "odometer": [0.4, 0.0, 0.2, 1.0]
+  },
+  "durationsMs": {
+    "instant": 100,
+    "fast": 150,
+    "normal": 200,
+    "glide": 220,
+    "sidebar": 280,
+    "expand": 300,
+    "morph": 360,
+    "enter": 400,
+    "heroReveal": 800,
+    "spin": 1100,
+    "caretBlink": 900,
+    "shimmerFast": 1400,
+    "shimmerSlow": 1800,
+    "eqBounce": 640
+  },
+  "tactile": {
+    "pressScale": 0.96,
+    "pressScaleIcon": 0.94,
+    "pressScaleRow": 0.98,
+    "fadeUpOffsetPx": 8.0,
+    "popInScale": 0.95,
+    "homeRevealOffsetPx": 28.0,
+    "homeRevealBlurPx": 17.0
+  },
+  "pixelLoader": {
+    "cycleMs": 1200,
+    "dimOpacity": 0.16,
+    "peakOpacity": 1.0,
+    "variants": {
+      "drive": {
+        "description": "3x3 diagonal wavefront sweep",
+        "cellDelayMs": [0, 120, 240, 120, 240, 360, 240, 360, 480]
+      },
+      "dots": {
+        "description": "3-dot horizontal pulse",
+        "cellDelayMs": [0, 180, 360]
+      },
+      "orbit": {
+        "description": "3x3 perimeter clockwise chase (center dim)",
+        "cellDelayMs": [0, 120, 240, 840, -1, 360, 720, 600, 480]
+      }
+    }
+  },
+  "storyboards": {
+    "homeEntrance": {
+      "durationMs": 800,
+      "blurPx": 17.0,
+      "translateYPx": 28.0,
+      "beatsMs": {
+        "greeting": 170,
+        "composer": 330,
+        "suggestions": 400,
+        "footer": 550
+      }
+    },
+    "scenarioBeatsMs": {
+      "appeal": 500,
+      "todos": 1100,
+      "workload": 900,
+      "offboarding": 850,
+      "find-ticket": 500,
+      "suppliers": 700,
+      "restock": 500,
+      "edits": 1000,
+      "rewrite": 700,
+      "surfer": 18000
+    },
+    "streaming": {
+      "wordRevealMs": 55,
+      "streamLineMs": 34,
+      "thinkingStepMs": 520,
+      "toolChipStepMs": 320,
+      "taskRowStepMs": 700,
+      "approvalAutoAdvanceMs": 480,
+      "browserLoadingMs": 2400,
+      "recordsAiStaggerMs": 110,
+      "contextChipDelayMs": 700,
+      "diffTableBeat2Ms": 420
+    }
+  }
+}

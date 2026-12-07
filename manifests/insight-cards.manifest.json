@@ -1,0 +1,100 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "insight-cards",
+  "name": "AuiInsightCards",
+  "layer": "primitive",
+  "category": "data-context",
+  "status": "stable",
+  "summary": "Multi-page analytics insight carousel featuring smooth Canvas spline charts, KPI deltas, .follow() page tabs, and source drawer.",
+  "dependencies": [
+    "icon",
+    "button",
+    "chip",
+    "tabs"
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "Elevated insight carousel card",
+      "surface": "color.surface.surface",
+      "radius": "radius.card"
+    },
+    {
+      "part": "chart",
+      "role": "Native Canvas Catmull-Rom trend chart",
+      "surface": "color.surface.field",
+      "radius": "radius.control"
+    },
+    {
+      "part": "sources",
+      "role": "Expandable sources provenance list",
+      "surface": "color.surface.inset",
+      "radius": "radius.control",
+      "optional": true
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state with tactile press feedback"
+    }
+  ],
+  "accessibility": {
+    "role": "region",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "ArrowLeft/ArrowRight",
+        "action": "Switch insight card page"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "simplified",
+      "degradation": "Box-drawn border and keyboard navigation"
+    }
+  }
+}

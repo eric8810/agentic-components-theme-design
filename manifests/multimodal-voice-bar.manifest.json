@@ -1,0 +1,81 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "multimodal-voice-bar",
+  "name": "AuiMultimodalVoiceBar",
+  "layer": "primitive",
+  "category": "composer-navigation",
+  "status": "stable",
+  "summary": "Multimodal attachment strip and 16-bar compositor voice waveform with live transcription.",
+  "dependencies": [
+    "button"
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "role": "Outer container of AuiMultimodalVoiceBar",
+      "surface": "color.surface.surface",
+      "radius": "radius.card",
+      "elevation": "elevation.card"
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting surface token with hairline ring"
+    },
+    {
+      "name": "hover",
+      "visualDiff": "Elevated hover surface or border.strong shift"
+    },
+    {
+      "name": "active",
+      "visualDiff": "Accent or ink.primary active state"
+    }
+  ],
+  "accessibility": {
+    "role": "region",
+    "liveRegion": "polite",
+    "keyboard": [
+      {
+        "key": "Enter/Space",
+        "action": "Start or end voice capture"
+      }
+    ],
+    "reducedMotion": "Disable spring/pulse animations while preserving all state and text"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "adapted",
+      "degradation": "Native compositor springs via aui-nsh"
+    },
+    "tui": {
+      "tier": "unsupported",
+      "degradation": "Fallback text status line"
+    }
+  }
+}
