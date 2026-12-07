@@ -2,8 +2,9 @@
 //! inspector) and `UseThisModal` ("Fork this harness") matching Vue 1:1.
 
 use aui_nsh::{
-    AuiButtonSize, AuiButtonVariant, AuiIcon, aui_after, aui_button,
-    aui_button_with_icon, aui_icon_button, aui_icon_reactive, aui_pop_in, aui_press, aui_switch,
+    AuiButtonSize, AuiButtonVariant, AuiIcon, aui_after, aui_backdrop_overlay, aui_button,
+    aui_button_with_icon, aui_icon_button, aui_icon_reactive, aui_overlay_presence,
+    aui_pop_presence, aui_press, aui_switch,
     motion::{DUR_SPIN_MS, PRESS_SCALE},
     primitives::records_table,
     theme::{
@@ -405,39 +406,44 @@ pub fn use_this_modal(open: Signal<bool>, dark: Signal<bool>) -> AnyElement {
     let copied_prompt = signal(false);
     let copied_clone = signal(false);
 
-    on_key("escape", move |_| {
-        if open.get_untracked() {
-            open.set(false);
-        }
-    });
-
-    when(
+    aui_overlay_presence(
         move || open.get(),
-        move || {
-            overlay()
+        175,
+        move |visible| {
+            let backdrop = aui_backdrop_overlay(visible, 0.0, Some(move || open.set(false)));
+            let panel = overlay()
                 .inset_0()
-                .backdrop_blur(px(2.0))
+                .pointer_events(move || {
+                    if visible.get() {
+                        PointerEvents::BoxNone
+                    } else {
+                        PointerEvents::None
+                    }
+                })
                 .flex()
                 .items_center()
                 .justify_center()
-                .style_with(move |s| s.bg(theme.get().palette().scrim))
-                .on_press(move || open.set(false))
-                .child(aui_pop_in(
-                    0.0,
-                    view()
-                        .w(px(520.0))
-                        .rounded(px(RADIUS_MODAL))
-                        .border_1()
-                        .overflow_hidden()
-                        .flex()
-                        .flex_col()
-                        .on_press(|| {})
-                        .style_with(move |s| {
-                            let p = theme.get().palette();
-                            s.bg(p.surface)
-                                .border_color(p.overlay_ring)
-                                .shadow(p.shadow_overlay())
-                        })
+                .on_cancel(move || {
+                    if open.get_untracked() {
+                        open.set(false);
+                    }
+                })
+                .child(
+                    aui_pop_presence(
+                        visible,
+                        view()
+                            .w(px(520.0))
+                            .rounded(px(RADIUS_MODAL))
+                            .border_1()
+                            .overflow_hidden()
+                            .flex()
+                            .flex_col()
+                            .style_with(move |s| {
+                                let p = theme.get().palette();
+                                s.bg(p.surface)
+                                    .border_color(p.overlay_ring)
+                                    .shadow(p.shadow_overlay())
+                            })
                         .child(
                             view()
                                 .p(px(18.0))
@@ -592,8 +598,11 @@ pub fn use_this_modal(open: Signal<bool>, dark: Signal<bool>) -> AnyElement {
                                         )),
                                 ),
                         ),
-                ))
+                    )
+                    .max_w(percentage(0.92)),
+                );
+
+            vec![backdrop.into_element(), panel.into_element()]
         },
     )
-    .into_element()
 }

@@ -7,9 +7,14 @@
 
 use std::time::Duration;
 
-use nsh_core::{LayoutTransition, prelude::*};
+use nsh_core::{
+    LayoutTransition,
+    element::{IntoElements, Overlay},
+    prelude::*,
+};
 
 pub use crate::generated::motion_gen::*;
+use crate::theme::use_aui_theme;
 
 /// Shared choreography clock controlling timers and storyboard pacing.
 ///
@@ -210,13 +215,17 @@ pub fn aui_pulse_dot(size_px: f32, color_fn: impl Fn() -> Hsla + Copy + 'static)
         )
 }
 
-/// Mount/unmount presence manager that keeps content alive during its exit animation
-/// and cancels pending unmounts if reopened mid-flight. Instant under `AuiClock::instant()`.
-pub fn aui_presence(
+/// Mount/unmount presence manager for native `overlay()` hosts.
+///
+/// Unlike [`aui_presence`], this returns `when(...)` directly with **zero** wrapper `view()`,
+/// so closed and open overlays never inject phantom `0×0` flex items or consume `.gap(...)`
+/// spacing inside parent flex containers. Supports returning either a single `overlay()` or
+/// stacked layers (`vec![backdrop, panel]`).
+pub fn aui_overlay_presence<E: IntoElements + 'static>(
     open: impl Fn() -> bool + Copy + 'static,
     exit_ms: u64,
-    render: impl Fn(Signal<bool>) -> AnyElement + 'static,
-) -> View {
+    render: impl Fn(Signal<bool>) -> E + 'static,
+) -> AnyElement {
     let clock = use_aui_clock();
     let init = untracked(open);
     let mounted = signal(init);
@@ -246,7 +255,64 @@ pub fn aui_presence(
         });
     });
 
-    view().child(when(move || mounted.get(), move || render(visible)))
+    when(move || mounted.get(), move || render(visible)).into_element()
+}
+
+/// Fullscreen compositor-fading backdrop `overlay().inset_0()` paired with [`aui_overlay_presence`].
+///
+/// Rendered as a sibling overlay strictly behind a foreground modal/sheet `overlay()` (matching
+/// `nsh_base::sheet` & `nsh_base::popup`) so clicking anywhere inside the foreground panel never
+/// bubbles to the backdrop and never requires a fake `.on_press(|| {})` focus stop on the panel.
+pub fn aui_backdrop_overlay(
+    visible: Signal<bool>,
+    blur_px: f32,
+    on_press: Option<impl Fn() + 'static>,
+) -> Overlay {
+    let ctx = use_aui_theme();
+    let clock = use_aui_clock();
+    let mut ov = overlay()
+        .inset_0()
+        .focusable(false)
+        .pointer_events(move || {
+            if visible.get() {
+                PointerEvents::Auto
+            } else {
+                PointerEvents::None
+            }
+        })
+        .style_with(move |s| s.bg(ctx.palette().scrim));
+
+    if blur_px > 0.0 {
+        ov = ov.backdrop_blur(px(blur_px));
+    }
+
+    if !clock.is_instant() && !reduce_motion() {
+        let op = animated_value(0.0);
+        effect(move || {
+            if visible.get() {
+                let _ = op.timing(1.0, DUR_FAST_MS, EASE_OUT_STRONG);
+            } else {
+                let _ = op.timing(0.0, DUR_FAST_MS, EASE_OUT_STRONG);
+            }
+        });
+        ov = ov.bind_opacity(&op);
+    }
+
+    if let Some(cb) = on_press {
+        ov = ov.on_press(move || cb());
+    }
+
+    ov
+}
+
+/// Mount/unmount presence manager that keeps content alive during its exit animation
+/// and cancels pending unmounts if reopened mid-flight. Instant under `AuiClock::instant()`.
+pub fn aui_presence(
+    open: impl Fn() -> bool + Copy + 'static,
+    exit_ms: u64,
+    render: impl Fn(Signal<bool>) -> AnyElement + 'static,
+) -> View {
+    view().child(aui_overlay_presence(open, exit_ms, render))
 }
 
 /// Compositor scrim backdrop fade (`opacity: 0 <-> 1`) paired with `aui_presence`.
@@ -499,7 +565,7 @@ pub fn aui_collapsible(
         .child(when(move || mounted.get(), content))
 }
 
-/// Anchored native overlay popover with click-outside dismiss and pop-in/pop-out presence motion.
+/// Anchored native overlay popover with click-outside & top-overlay Escape dismiss and presence motion.
 pub fn aui_popover(
     open: Signal<bool>,
     placement: Placement,
@@ -509,14 +575,9 @@ pub fn aui_popover(
     popup: impl Fn() -> AnyElement + 'static,
 ) -> View {
     let anchor = element_ref();
-    on_key("escape", move |_| {
-        if open.get_untracked() {
-            open.set(false);
-        }
-    });
     view()
         .child(view().element_ref(&anchor).child(trigger))
-        .child(aui_presence(
+        .child(aui_overlay_presence(
             move || open.get(),
             165,
             move |visible| {
@@ -526,8 +587,20 @@ pub fn aui_popover(
                     .align(align)
                     .offset(px(offset_px))
                     .margin(px(8.0))
+                    .pointer_events(move || {
+                        if visible.get() {
+                            PointerEvents::Auto
+                        } else {
+                            PointerEvents::None
+                        }
+                    })
                     .on_press_outside(move |_: &Point<Points>| {
                         open.set(false);
+                    })
+                    .on_cancel(move || {
+                        if open.get_untracked() {
+                            open.set(false);
+                        }
                     })
                     .child(aui_pop_presence(visible, popup()))
                     .into_element()
@@ -581,7 +654,7 @@ pub fn aui_hover_card(
                 })
                 .child(trigger),
         )
-        .child(aui_presence(
+        .child(aui_overlay_presence(
             move || open.get(),
             160,
             move |visible| {
@@ -591,6 +664,13 @@ pub fn aui_hover_card(
                     .align(align)
                     .offset(px(offset_px))
                     .margin(px(8.0))
+                    .pointer_events(move || {
+                        if visible.get() {
+                            PointerEvents::Auto
+                        } else {
+                            PointerEvents::None
+                        }
+                    })
                     .on_press_outside(move |_: &Point<Points>| {
                         open.set(false);
                     })

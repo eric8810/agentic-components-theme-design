@@ -12,7 +12,7 @@ use crate::{
     atoms::aui_glide_menu,
     controls::basic::AuiKbd,
     icons::{AuiIcon, aui_icon_reactive},
-    motion::{aui_after, aui_pop_presence, aui_presence, aui_scrim_presence},
+    motion::{aui_after, aui_backdrop_overlay, aui_overlay_presence, aui_pop_presence},
     theme::{RADIUS_MODAL, aui_surface_popover, use_aui_theme},
 };
 
@@ -171,12 +171,6 @@ impl IntoElement for AuiCommandPalette {
             });
         }
 
-        on_key("escape", move |_| {
-            if open.get_untracked() {
-                open.set(false);
-            }
-        });
-
         let list_scroll = element_ref();
         let scroll_active_into_view = move |idx: usize| {
             let row_y = (idx as f32) * 38.0;
@@ -226,7 +220,7 @@ impl IntoElement for AuiCommandPalette {
             });
         }
 
-        aui_presence(
+        aui_overlay_presence(
             move || open.get(),
             175,
             move |visible| {
@@ -332,7 +326,6 @@ impl IntoElement for AuiCommandPalette {
                     .rounded(px(RADIUS_MODAL))
                     .flex()
                     .flex_col()
-                    .on_press(|| {})
                     .child(
                         view()
                             .w_full()
@@ -409,24 +402,30 @@ impl IntoElement for AuiCommandPalette {
                             ),
                     );
 
-                overlay()
-                    .child(aui_scrim_presence(
-                        visible,
-                        view()
-                            .w_full()
-                            .h_full()
-                            .pt(px(96.0))
-                            .backdrop_blur(px(2.0))
-                            .flex()
-                            .flex_col()
-                            .items_center()
-                            .on_press(move || open.set(false))
-                            .style_with(move |s| s.bg(ctx.palette().scrim))
-                            .child(aui_pop_presence(visible, modal)),
-                    ))
-                    .into_element()
+                let backdrop = aui_backdrop_overlay(visible, 0.0, Some(move || open.set(false)));
+
+                let panel_layer = overlay()
+                    .inset_0()
+                    .pt(px(96.0))
+                    .pointer_events(move || {
+                        if visible.get() {
+                            PointerEvents::BoxNone
+                        } else {
+                            PointerEvents::None
+                        }
+                    })
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .on_cancel(move || {
+                        if open.get_untracked() {
+                            open.set(false);
+                        }
+                    })
+                    .child(aui_pop_presence(visible, modal).max_w(percentage(0.92)));
+
+                vec![backdrop.into_element(), panel_layer.into_element()]
             },
         )
-        .into_element()
     }
 }

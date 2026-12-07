@@ -474,3 +474,324 @@ fn virtual_list_chat_keys_initial_end_and_viewability_work() {
     app.wait_for("Msg #30").unwrap();
     app.wait_for("viewable-ok").unwrap();
 }
+
+#[component]
+fn GlobalOverlayAuditShowcase() -> impl IntoElement {
+    let dialog_open = signal(false);
+    let sheet_right_open = signal(false);
+    let sheet_left_open = signal(false);
+    let sheet_bottom_open = signal(false);
+    let palette_open = signal(false);
+    let inner_model = signal(Some("v1".to_string()));
+    let clicks = signal(0usize);
+
+    AuiRoot::new()
+        .clock(AuiClock::instant())
+        .toast_anchor(nsh_base::Anchor::BottomRight)
+        .content(move || {
+            let toast = use_aui_toast();
+            view()
+                .w_full()
+                .h_full()
+                .p(px(20.0))
+                .flex()
+                .flex_col()
+                .gap(px(12.0))
+                .child(text(move || format!("CanvasClicks={}", clicks.get())))
+                .child(
+                    view()
+                        .flex()
+                        .flex_row()
+                        .gap(px(8.0))
+                        .child(
+                            AuiButton::new("Canvas Ping")
+                                .on_press(move || clicks.set(clicks.get_untracked() + 1)),
+                        )
+                        .child(
+                            AuiButton::new("Show Dialog")
+                                .on_press(move || dialog_open.set(true)),
+                        )
+                        .child(
+                            AuiButton::new("Show Right Sheet")
+                                .on_press(move || sheet_right_open.set(true)),
+                        )
+                        .child(
+                            AuiButton::new("Show Left Sheet")
+                                .on_press(move || sheet_left_open.set(true)),
+                        )
+                        .child(
+                            AuiButton::new("Show Bottom Sheet")
+                                .on_press(move || sheet_bottom_open.set(true)),
+                        )
+                        .child(
+                            AuiButton::new("Show Palette")
+                                .on_press(move || palette_open.set(true)),
+                        )
+                        .child(AuiButton::new("Push Toast").on_press(move || {
+                            if let Some(t) = toast {
+                                t.success("Overlay toast anchored");
+                            }
+                        })),
+                )
+                .child(
+                    AuiDialog::new(dialog_open, "Centered Audit Dialog")
+                        .width(480.0)
+                        .body(move || {
+                            view()
+                                .flex()
+                                .flex_col()
+                                .gap(px(10.0))
+                                .child(text("Dialog body text"))
+                                .child(
+                                    AuiSelect::new(
+                                        inner_model,
+                                        vec![
+                                            AuiSelectOption::new("v1", "Inner Option Alpha"),
+                                            AuiSelectOption::new("s5", "Inner Option Beta"),
+                                        ],
+                                    )
+                                    .width(240.0),
+                                )
+                        }),
+                )
+                .child(
+                    AuiSheet::new(sheet_right_open, "Right Audit Drawer")
+                        .side(AuiSheetSide::Right)
+                        .extent(360.0)
+                        .body(|| text("Right sheet body")),
+                )
+                .child(
+                    AuiSheet::new(sheet_left_open, "Left Audit Drawer")
+                        .side(AuiSheetSide::Left)
+                        .extent(320.0)
+                        .body(|| text("Left sheet body")),
+                )
+                .child(
+                    AuiSheet::new(sheet_bottom_open, "Bottom Audit Drawer")
+                        .side(AuiSheetSide::Bottom)
+                        .extent(260.0)
+                        .body(|| text("Bottom sheet body")),
+                )
+                .child(AuiCommandPalette::new(
+                    palette_open,
+                    vec![AuiCommandAction::new("act-1", "Run Overlay Diagnostics")],
+                ))
+        })
+}
+
+#[test]
+fn global_overlays_geometry_backdrop_and_stacked_escape_work() {
+    let mut cfg = EngineConfig::new(Root::of::<GlobalOverlayAuditShowcase>());
+    cfg.viewport = Size::new(px(1200.0), px(800.0));
+    let mut app = Headless::start(cfg).unwrap();
+    app.wait_for("CanvasClicks=0").unwrap();
+
+    // 1. AuiDialog: centered in 1200x800 viewport (NOT stuck at (0,0)), panel not a fake button,
+    //    and nested AuiSelect popover closes FIRST on Escape while dialog stays open!
+    app.press("Show Dialog").unwrap();
+    app.wait_for("Centered Audit Dialog").unwrap();
+    let dlg_title = app
+        .screen()
+        .layout("Centered Audit Dialog")
+        .unwrap()
+        .expect("dialog title bounds");
+    assert!(
+        dlg_title.bounds.origin.x.0 > 300.0 && dlg_title.bounds.origin.x.0 < 600.0,
+        "AuiDialog must be horizontally centered, got x={}",
+        dlg_title.bounds.origin.x.0
+    );
+    assert!(
+        dlg_title.bounds.origin.y.0 > 200.0 && dlg_title.bounds.origin.y.0 < 450.0,
+        "AuiDialog must be vertically centered, got y={}",
+        dlg_title.bounds.origin.y.0
+    );
+    // Panel body text must NOT have a pressable panel wrapper hijacking focus/clicks.
+    assert_eq!(
+        app.screen().press_target("Dialog body text").unwrap(),
+        None,
+        "AuiDialog panel must not be a pressable button"
+    );
+
+    // Open AuiSelect inside AuiDialog -> 1st Escape closes ONLY AuiSelect, 2nd closes AuiDialog!
+    app.press("Inner Option Alpha").unwrap();
+    app.wait_for("Inner Option Beta").unwrap();
+    app.press_key("escape").unwrap();
+    assert!(
+        !app.screen().shows("Inner Option Beta"),
+        "1st Escape should close top AuiSelect popover"
+    );
+    assert!(
+        app.screen().shows("Centered Audit Dialog"),
+        "AuiDialog must stay open when inner popover closes on Escape"
+    );
+    app.press_key("escape").unwrap();
+    assert!(
+        !app.screen().shows("Centered Audit Dialog"),
+        "2nd Escape should close AuiDialog"
+    );
+
+    // 2. AuiSheet Right / Left / Bottom: exact edge anchoring & full viewport height/width!
+    app.press("Show Right Sheet").unwrap();
+    app.wait_for("Right Audit Drawer").unwrap();
+    let right_title = app
+        .screen()
+        .layout("Right Audit Drawer")
+        .unwrap()
+        .expect("right sheet title bounds");
+    assert!(
+        right_title.bounds.origin.x.0 > 820.0,
+        "Right AuiSheet must anchor to right edge (1200 - 360 = 840), got x={}",
+        right_title.bounds.origin.x.0
+    );
+    assert_eq!(
+        app.screen().press_target("Right sheet body").unwrap(),
+        None,
+        "AuiSheet panel must not be a pressable button"
+    );
+    app.press_key("escape").unwrap();
+    assert!(!app.screen().shows("Right Audit Drawer"));
+
+    app.press("Show Left Sheet").unwrap();
+    app.wait_for("Left Audit Drawer").unwrap();
+    let left_title = app
+        .screen()
+        .layout("Left Audit Drawer")
+        .unwrap()
+        .expect("left sheet title bounds");
+    assert!(
+        left_title.bounds.origin.x.0 < 40.0,
+        "Left AuiSheet must anchor to left edge, got x={}",
+        left_title.bounds.origin.x.0
+    );
+    app.press_key("escape").unwrap();
+    assert!(!app.screen().shows("Left Audit Drawer"));
+
+    app.press("Show Bottom Sheet").unwrap();
+    app.wait_for("Bottom Audit Drawer").unwrap();
+    let bottom_title = app
+        .screen()
+        .layout("Bottom Audit Drawer")
+        .unwrap()
+        .expect("bottom sheet title bounds");
+    assert!(
+        bottom_title.bounds.origin.y.0 > 520.0,
+        "Bottom AuiSheet must anchor to bottom edge (800 - 260 = 540), got y={}",
+        bottom_title.bounds.origin.y.0
+    );
+    app.press_key("escape").unwrap();
+    assert!(!app.screen().shows("Bottom Audit Drawer"));
+
+    // 3. AuiCommandPalette: horizontally centered at ~96px from top, dismisses cleanly on Escape
+    app.press("Show Palette").unwrap();
+    app.wait_for("Run Overlay Diagnostics").unwrap();
+    let pal_row = app
+        .screen()
+        .layout("Run Overlay Diagnostics")
+        .unwrap()
+        .expect("command palette row bounds");
+    assert!(
+        pal_row.bounds.origin.x.0 > 300.0 && pal_row.bounds.origin.x.0 < 520.0,
+        "AuiCommandPalette must be horizontally centered, got x={}",
+        pal_row.bounds.origin.x.0
+    );
+    assert!(
+        pal_row.bounds.origin.y.0 > 130.0 && pal_row.bounds.origin.y.0 < 240.0,
+        "AuiCommandPalette must sit below the 96px top offset + 46px search header, got y={}",
+        pal_row.bounds.origin.y.0
+    );
+    app.press_key("escape").unwrap();
+    assert!(!app.screen().shows("Run Overlay Diagnostics"));
+
+    // 4. AuiToastHost: anchored at BottomRight (NOT top-left!), does NOT block canvas clicks,
+    //    and does NOT steal Escape from a Dialog opened above it!
+    app.press("Push Toast").unwrap();
+    app.wait_for("Overlay toast anchored").unwrap();
+    let toast_bounds = app
+        .screen()
+        .layout("Overlay toast anchored")
+        .unwrap()
+        .expect("toast title bounds");
+    assert!(
+        toast_bounds.bounds.origin.x.0 > 800.0 && toast_bounds.bounds.origin.y.0 > 680.0,
+        "BottomRight Toast must anchor at bottom-right of 1200x800 viewport, got ({}, {})",
+        toast_bounds.bounds.origin.x.0,
+        toast_bounds.bounds.origin.y.0
+    );
+
+    // Underlying canvas button remains clickable while toast is visible
+    app.press("Canvas Ping").unwrap();
+    app.wait_for("CanvasClicks=1").unwrap();
+
+    // Dialog opened while toast is visible closes FIRST on Escape; 2nd Escape dismisses toast!
+    app.press("Show Dialog").unwrap();
+    app.wait_for("Centered Audit Dialog").unwrap();
+    app.press_key("escape").unwrap();
+    assert!(
+        !app.screen().shows("Centered Audit Dialog"),
+        "Dialog opened above toast must close on 1st Escape"
+    );
+    assert!(
+        app.screen().shows("Overlay toast anchored"),
+        "Toast underneath must still remain visible after Dialog closes"
+    );
+    app.press_key("escape").unwrap();
+    assert!(
+        !app.screen().shows("Overlay toast anchored"),
+        "2nd Escape must dismiss newest toast via ToastStack::on_cancel"
+    );
+
+    // 5. Full viewport backdrop coverage + full-height Right Sheet & full-width Bottom Sheet +
+    //    backdrop press dismisses modal while pressing panel interior does NOT!
+    app.press("Show Right Sheet").unwrap();
+    app.wait_for("Right Audit Drawer").unwrap();
+    let has_full_height_right_drawer = app.screen().layout_nodes().iter().any(|n| {
+        (n.bounds.origin.x.0 - 840.0).abs() < 2.0
+            && n.bounds.origin.y.0.abs() < 2.0
+            && (n.bounds.size.width.0 - 360.0).abs() < 2.0
+            && (n.bounds.size.height.0 - 800.0).abs() < 2.0
+    });
+    assert!(
+        has_full_height_right_drawer,
+        "Right AuiSheet overlay must span full 800px height at x=840, w=360"
+    );
+    // Find the fullscreen 1200x800 backdrop overlay node (not root) and press its left margin
+    let backdrop_id = app
+        .screen()
+        .layout_nodes()
+        .iter()
+        .rev()
+        .find(|n| {
+            n.parent == 1
+                && (n.bounds.size.width.0 - 1200.0).abs() < 2.0
+                && (n.bounds.size.height.0 - 800.0).abs() < 2.0
+                && app
+                    .screen()
+                    .press_target(&format!("view:{}", n.id))
+                    .ok()
+                    .flatten()
+                    == Some(n.id)
+        })
+        .map(|n| n.id)
+        .expect("fullscreen 1200x800 backdrop overlay must exist");
+    app.press_at(&format!("view:{backdrop_id}"), point(px(20.0), px(20.0)))
+        .unwrap();
+    assert!(
+        !app.screen().shows("Right Audit Drawer"),
+        "Clicking outside Right AuiSheet on fullscreen backdrop must close it"
+    );
+
+    app.press("Show Bottom Sheet").unwrap();
+    app.wait_for("Bottom Audit Drawer").unwrap();
+    let has_full_width_bottom_drawer = app.screen().layout_nodes().iter().any(|n| {
+        n.bounds.origin.x.0.abs() < 2.0
+            && (n.bounds.origin.y.0 - 540.0).abs() < 2.0
+            && (n.bounds.size.width.0 - 1200.0).abs() < 2.0
+            && (n.bounds.size.height.0 - 260.0).abs() < 2.0
+    });
+    assert!(
+        has_full_width_bottom_drawer,
+        "Bottom AuiSheet overlay must span full 1200px width at y=540, h=260"
+    );
+    app.press_key("escape").unwrap();
+    assert!(!app.screen().shows("Bottom Audit Drawer"));
+}

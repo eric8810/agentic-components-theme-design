@@ -12,8 +12,8 @@ use crate::{
     controls::basic::{AuiIconButton, AuiKbd},
     icons::{AuiIcon, aui_icon_reactive},
     motion::{
-        DUR_INSTANT_MS, aui_pop_in, aui_pop_presence, aui_presence, aui_scrim_presence,
-        aui_slide_presence,
+        DUR_FAST_MS, DUR_INSTANT_MS, DUR_NORMAL_MS, EASE_OUT_STRONG, aui_backdrop_overlay,
+        aui_overlay_presence, aui_pop_in, aui_pop_presence, spring_sidebar, use_aui_clock,
     },
     theme::{
         AuiSize, HEADER_BAR_H, RADIUS_CHIP, RADIUS_CONTROL, RADIUS_MODAL, aui_surface_popover,
@@ -93,15 +93,7 @@ impl IntoElement for AuiDialog {
         let body = self.body;
         let footer = self.footer;
 
-        if close_esc {
-            on_key("escape", move |_| {
-                if open.get_untracked() {
-                    open.set(false);
-                }
-            });
-        }
-
-        aui_presence(
+        aui_overlay_presence(
             move || open.get(),
             175,
             move |visible| {
@@ -115,7 +107,6 @@ impl IntoElement for AuiDialog {
                     .rounded(px(RADIUS_MODAL))
                     .flex()
                     .flex_col()
-                    .on_press(|| {}) // stop backdrop propagation
                     .child(
                         view()
                             .min_h(px(HEADER_BAR_H))
@@ -151,6 +142,7 @@ impl IntoElement for AuiDialog {
                             .child(
                                 AuiIconButton::new(AuiIcon::Close)
                                     .size(AuiSize::Xs)
+                                    .label("Close")
                                     .on_press(move || open.set(false)),
                             ),
                     );
@@ -179,33 +171,37 @@ impl IntoElement for AuiDialog {
                     );
                 }
 
-                overlay()
-                    .on_press_outside(move |_: &Point<Points>| {
-                        if close_bg {
-                            open.set(false);
+                let backdrop = aui_backdrop_overlay(
+                    visible,
+                    0.0,
+                    close_bg.then_some(move || open.set(false)),
+                );
+
+                let mut panel_layer = overlay()
+                    .inset_0()
+                    .pointer_events(move || {
+                        if visible.get() {
+                            PointerEvents::BoxNone
+                        } else {
+                            PointerEvents::None
                         }
                     })
-                    .child(aui_scrim_presence(
-                        visible,
-                        view()
-                            .w_full()
-                            .h_full()
-                            .backdrop_blur(px(2.0))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .on_press(move || {
-                                if close_bg {
-                                    open.set(false);
-                                }
-                            })
-                            .style_with(move |s| s.bg(ctx.palette().scrim))
-                            .child(aui_pop_presence(visible, panel)),
-                    ))
-                    .into_element()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(aui_pop_presence(visible, panel).max_w(percentage(0.92)));
+
+                if close_esc {
+                    panel_layer = panel_layer.on_cancel(move || {
+                        if open.get_untracked() {
+                            open.set(false);
+                        }
+                    });
+                }
+
+                vec![backdrop.into_element(), panel_layer.into_element()]
             },
         )
-        .into_element()
     }
 }
 
@@ -227,6 +223,7 @@ pub struct AuiSheet {
     title: String,
     side: AuiSheetSide,
     extent: f32,
+    close_on_backdrop: bool,
     close_on_escape: bool,
     body: Option<Rc<dyn Fn() -> AnyElement>>,
     footer: Option<Rc<dyn Fn() -> AnyElement>>,
@@ -239,6 +236,7 @@ impl AuiSheet {
             title: title.into(),
             side: AuiSheetSide::Right,
             extent: 380.0,
+            close_on_backdrop: true,
             close_on_escape: true,
             body: None,
             footer: None,
@@ -252,6 +250,11 @@ impl AuiSheet {
 
     pub fn extent(mut self, px_extent: f32) -> Self {
         self.extent = px_extent;
+        self
+    }
+
+    pub fn close_on_backdrop(mut self, close: bool) -> Self {
+        self.close_on_backdrop = close;
         self
     }
 
@@ -274,23 +277,17 @@ impl AuiSheet {
 impl IntoElement for AuiSheet {
     fn into_element(self) -> AnyElement {
         let ctx = use_aui_theme();
+        let clock = use_aui_clock();
         let open = self.open;
         let title = self.title;
         let side = self.side;
         let extent = self.extent;
+        let close_bg = self.close_on_backdrop;
         let close_esc = self.close_on_escape;
         let body = self.body;
         let footer = self.footer;
 
-        if close_esc {
-            on_key("escape", move |_| {
-                if open.get_untracked() {
-                    open.set(false);
-                }
-            });
-        }
-
-        aui_presence(
+        aui_overlay_presence(
             move || open.get(),
             220,
             move |visible| {
@@ -298,10 +295,22 @@ impl IntoElement for AuiSheet {
                 let body_fn = body.clone();
                 let footer_fn = footer.clone();
 
-                let mut drawer = view()
+                let backdrop = aui_backdrop_overlay(
+                    visible,
+                    0.0,
+                    close_bg.then_some(move || open.set(false)),
+                );
+
+                let mut drawer = overlay()
+                    .pointer_events(move || {
+                        if visible.get() {
+                            PointerEvents::Auto
+                        } else {
+                            PointerEvents::None
+                        }
+                    })
                     .flex()
                     .flex_col()
-                    .on_press(|| {})
                     .style_with(move |s| {
                         let p = ctx.palette();
                         s.bg(p.surface)
@@ -311,23 +320,89 @@ impl IntoElement for AuiSheet {
 
                 let (dx, dy) = match side {
                     AuiSheetSide::Right => {
-                        drawer = drawer.w(px(extent)).h_full().border_l_1();
+                        drawer = drawer
+                            .top_0()
+                            .bottom_0()
+                            .right_0()
+                            .w(px(extent))
+                            .max_w(percentage(0.92))
+                            .border_l_1();
                         (extent, 0.0)
                     }
                     AuiSheetSide::Left => {
-                        drawer = drawer.w(px(extent)).h_full().border_r_1();
+                        drawer = drawer
+                            .top_0()
+                            .bottom_0()
+                            .left_0()
+                            .w(px(extent))
+                            .max_w(percentage(0.92))
+                            .border_r_1();
                         (-extent, 0.0)
                     }
                     AuiSheetSide::Bottom => {
                         let h = extent.min(460.0);
                         drawer = drawer
-                            .w_full()
+                            .left_0()
+                            .right_0()
+                            .bottom_0()
                             .h(px(h))
+                            .max_h(percentage(0.88))
                             .rounded_t(px(RADIUS_MODAL))
                             .border_t_1();
                         (0.0, h)
                     }
                 };
+
+                if !clock.is_instant() && !reduce_motion() {
+                    let tx = animated_value(dx);
+                    let ty = animated_value(dy);
+                    let op = animated_value(0.0);
+                    effect(move || {
+                        if visible.get() {
+                            let anim = Animation::parallel([
+                                Animation::spring(&tx, 0.0, spring_sidebar()),
+                                Animation::spring(&ty, 0.0, spring_sidebar()),
+                                Animation::timing(
+                                    &op,
+                                    1.0,
+                                    Timing::new(DUR_FAST_MS, EASE_OUT_STRONG),
+                                ),
+                            ]);
+                            let _ = anim.start();
+                        } else {
+                            let anim = Animation::parallel([
+                                Animation::timing(
+                                    &tx,
+                                    dx,
+                                    Timing::new(DUR_NORMAL_MS, EASE_OUT_STRONG),
+                                ),
+                                Animation::timing(
+                                    &ty,
+                                    dy,
+                                    Timing::new(DUR_NORMAL_MS, EASE_OUT_STRONG),
+                                ),
+                                Animation::timing(
+                                    &op,
+                                    0.0,
+                                    Timing::new(DUR_FAST_MS, EASE_OUT_STRONG),
+                                ),
+                            ]);
+                            let _ = anim.start();
+                        }
+                    });
+                    drawer = drawer
+                        .bind_translate_x(&tx)
+                        .bind_translate_y(&ty)
+                        .bind_opacity(&op);
+                }
+
+                if close_esc {
+                    drawer = drawer.on_cancel(move || {
+                        if open.get_untracked() {
+                            open.set(false);
+                        }
+                    });
+                }
 
                 drawer = drawer.child(
                     view()
@@ -348,6 +423,7 @@ impl IntoElement for AuiSheet {
                         .child(
                             AuiIconButton::new(AuiIcon::Close)
                                 .size(AuiSize::Xs)
+                                .label("Close")
                                 .on_press(move || open.set(false)),
                         ),
                 );
@@ -381,31 +457,9 @@ impl IntoElement for AuiSheet {
                     );
                 }
 
-                let animated_drawer = aui_slide_presence(visible, dx, dy, drawer);
-
-                let backdrop = view()
-                    .w_full()
-                    .h_full()
-                    .flex()
-                    .on_press(move || open.set(false))
-                    .style_with(move |s| s.bg(ctx.palette().scrim));
-
-                let arranged = match side {
-                    AuiSheetSide::Right => backdrop.flex_row().justify_end().child(animated_drawer),
-                    AuiSheetSide::Left => {
-                        backdrop.flex_row().justify_start().child(animated_drawer)
-                    }
-                    AuiSheetSide::Bottom => {
-                        backdrop.flex_col().justify_end().child(animated_drawer)
-                    }
-                };
-
-                overlay()
-                    .child(aui_scrim_presence(visible, arranged))
-                    .into_element()
+                vec![backdrop.into_element(), drawer.into_element()]
             },
         )
-        .into_element()
     }
 }
 

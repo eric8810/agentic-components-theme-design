@@ -83,6 +83,7 @@ pub struct AuiToastHandle {
     manager: Stored<ToastManager<u64, AuiToastSpec>>,
     next_id: Stored<u64>,
     visible: Signal<Vec<ToastEntry>>,
+    instant: bool,
 }
 
 impl AuiToastHandle {
@@ -127,15 +128,29 @@ impl AuiToastHandle {
     }
 
     pub fn dismiss(self, id: u64) {
-        self.manager.with(|m| m.dismiss(&id, now()));
+        self.manager.with(|m| {
+            let t = now();
+            m.dismiss(&id, t);
+            if self.instant {
+                // `paused = true` finishes exiting transitions immediately without expiring
+                // any other active toast's timeout under deterministic `AuiClock::instant()`.
+                m.advance(t + Duration::from_secs(10), true);
+            }
+        });
         self.sync();
     }
 
     pub fn clear_all(self) {
         let ids: Vec<u64> = self.visible.get_untracked().iter().map(|e| e.id).collect();
-        for id in ids {
-            self.manager.with(|m| m.dismiss(&id, now()));
-        }
+        self.manager.with(|m| {
+            let t = now();
+            for id in ids {
+                m.dismiss(&id, t);
+            }
+            if self.instant {
+                m.advance(t + Duration::from_secs(10), true);
+            }
+        });
         self.sync();
     }
 }
@@ -152,6 +167,7 @@ pub fn provide_aui_toast(anchor: Anchor) -> (AuiToastHandle, View) {
         manager,
         next_id,
         visible,
+        instant: clock.is_instant(),
     };
     provide_context(handle);
 
@@ -166,14 +182,29 @@ pub fn provide_aui_toast(anchor: Anchor) -> (AuiToastHandle, View) {
     }
 
     let ctx = use_aui_theme();
-    let host = view().child(when(
-        move || !visible.get().is_empty(),
-        move || {
-            let stack_el = toast_stack()
-                .placement(anchor)
-                .state(stack_state.clone())
-                .w(px(360.0))
-                .child(each(
+    let host = view()
+        .absolute()
+        .size_0()
+        .pointer_events(PointerEvents::BoxNone)
+        .child(when(
+            move || !visible.get().is_empty(),
+            move || {
+                let stack_el = toast_stack()
+                    .placement(anchor)
+                    .state(stack_state.clone())
+                    .on_cancel(move || {
+                        if let Some(newest_id) = visible
+                            .get_untracked()
+                            .iter()
+                            .rev()
+                            .find(|e| e.status != ToastTransitionStatus::Ending)
+                            .map(|e| e.id)
+                        {
+                            handle.dismiss(newest_id);
+                        }
+                    })
+                    .w(px(360.0))
+                    .child(each(
                     visible,
                     |e| e.id,
                     move |entry_sig, _| {
@@ -254,28 +285,44 @@ pub fn provide_aui_toast(anchor: Anchor) -> (AuiToastHandle, View) {
                     },
                 ));
 
-            let mut frame = view()
-                .w_full()
-                .h_full()
-                .p(px(18.0))
-                .pointer_events(PointerEvents::BoxNone)
-                .flex()
-                .flex_col();
-            frame = match anchor {
-                Anchor::TopLeft => frame.justify_start().items_start(),
-                Anchor::TopCenter => frame.justify_start().items_center(),
-                Anchor::TopRight => frame.justify_start().items_end(),
-                Anchor::BottomLeft => frame.justify_end().items_start(),
-                Anchor::BottomCenter => frame.justify_end().items_center(),
-                Anchor::BottomRight => frame.justify_end().items_end(),
-                _ => frame.justify_end().items_end(),
-            };
-
-            overlay()
-                .pointer_events(PointerEvents::BoxNone)
-                .child(frame.child(stack_el))
-        },
-    ));
+                let mut ov = overlay().pointer_events(PointerEvents::BoxNone);
+                ov = match anchor {
+                    Anchor::TopLeft => ov.top(px(18.0)).left(px(18.0)),
+                    Anchor::TopCenter => ov
+                        .top(px(18.0))
+                        .left_0()
+                        .right_0()
+                        .flex()
+                        .flex_col()
+                        .items_center(),
+                    Anchor::TopRight => ov.top(px(18.0)).right(px(18.0)),
+                    Anchor::BottomLeft => ov.bottom(px(18.0)).left(px(18.0)),
+                    Anchor::BottomCenter => ov
+                        .bottom(px(18.0))
+                        .left_0()
+                        .right_0()
+                        .flex()
+                        .flex_col()
+                        .items_center(),
+                    Anchor::BottomRight => ov.bottom(px(18.0)).right(px(18.0)),
+                    Anchor::LeftCenter => ov
+                        .left(px(18.0))
+                        .top_0()
+                        .bottom_0()
+                        .flex()
+                        .flex_col()
+                        .justify_center(),
+                    Anchor::RightCenter => ov
+                        .right(px(18.0))
+                        .top_0()
+                        .bottom_0()
+                        .flex()
+                        .flex_col()
+                        .justify_center(),
+                };
+                ov.child(stack_el)
+            },
+        ));
 
     (handle, host)
 }

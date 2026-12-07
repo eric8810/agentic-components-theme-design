@@ -36,10 +36,11 @@ pub mod prelude {
         aui_icon_stroke,
     };
     pub use crate::motion::{
-        AuiClock, aui_collapsible, aui_fade_up, aui_follow_transition, aui_home_reveal,
-        aui_hover_card, aui_pop_in, aui_pop_presence, aui_popover, aui_presence, aui_press,
-        aui_press_when, aui_pulse_dot, aui_rolling_digit, aui_scrim_presence, aui_shimmer_text,
-        aui_slide_in, aui_slide_presence, provide_aui_clock, use_aui_clock,
+        AuiClock, aui_backdrop_overlay, aui_collapsible, aui_fade_up, aui_follow_transition,
+        aui_home_reveal, aui_hover_card, aui_overlay_presence, aui_pop_in, aui_pop_presence,
+        aui_popover, aui_presence, aui_press, aui_press_when, aui_pulse_dot, aui_rolling_digit,
+        aui_scrim_presence, aui_shimmer_text, aui_slide_in, aui_slide_presence, provide_aui_clock,
+        use_aui_clock,
     };
     #[cfg(feature = "primitives")]
     pub use crate::primitives::*;

@@ -401,127 +401,132 @@ pub fn agent_screen(props: AgentScreenProps, dark: Signal<bool>) -> View {
         ));
 
     // Fullscreen modal overlay with native `.backdrop_blur(2px)`, exit presence & Teach a task REC bar
-    let modal = aui_presence(
+    let modal = aui_overlay_presence(
         move || modal_open.get(),
         175,
         move |visible| {
             let u = url_modal.clone();
             let an = agent_name.clone();
-            overlay()
+            let backdrop = aui_backdrop_overlay(visible, 0.0, Some(move || modal_open.set(false)));
+            let panel_layer = overlay()
                 .inset_0()
-                .child(aui_scrim_presence(
-                    visible,
-                    view()
-                        .w_full()
-                        .h_full()
-                        .backdrop_blur(px(2.0))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .style_with(move |s| s.bg(_aui_pal.get().scrim))
-                        .child(aui_pop_presence(
-                            visible,
-                            view()
-                                .w(px(760.0))
-                                .h(px(520.0))
-                                .rounded(px(RADIUS_MODAL))
-                                .overflow_hidden()
-                                .border_1()
-                                .flex()
-                                .flex_col()
-                                .style_with(move |s| {
-                                    let p = _aui_pal.get();
-                                    s.bg(p.surface)
-                                        .border_color(p.overlay_ring)
-                                        .shadow(p.shadow_overlay())
-                                })
-                                .child(
-                                    view()
-                                        .h(px(46.0))
-                                        .px(px(14.0))
-                                        .border_b_1()
-                                        .flex()
-                                        .flex_row()
-                                        .items_center()
-                                        .justify_between()
-                                        .style_with(move |s| {
-                                            s.border_color(_aui_pal.get().line)
-                                        })
-                                        .child(
-                                            view()
-                                                .flex()
-                                                .flex_row()
-                                                .items_center()
-                                                .gap(px(8.0))
-                                                .child(aui_pulse_dot(7.0, move || {
-                                                    _aui_pal.get().success
-                                                }))
-                                                .child(
-                                                    text(format!("{} · Live session", an))
-                                                        .text_size(px(13.0))
-                                                        .font_weight(FontWeight::MEDIUM)
-                                                        .style_with(move |s| {
-                                                            s.text_color(
-                                                                _aui_pal.get()
-                                                                    .ink,
-                                                            )
-                                                        }),
-                                                ),
-                                        )
-                                        .child(
-                                            view()
-                                                .flex()
-                                                .flex_row()
-                                                .items_center()
-                                                .gap(px(8.0))
-                                                .child(dynamic(move || {
-                                                    if recording.get() {
-                                                        aui_button_with_icon(
-                                                            Some(AuiIcon::RecordDot),
-                                                            format!("Stop {}", fmt_time()),
-                                                            AuiButtonVariant::Danger,
-                                                            AuiButtonSize::Sm,
-                                                            dark,
-                                                            move || {
-                                                                recording.set(false);
-                                                                rec_secs.set(0);
-                                                            },
-                                                        )
-                                                    } else {
-                                                        aui_button_with_icon(
-                                                            Some(AuiIcon::RecordDot),
-                                                            "Teach a task",
-                                                            AuiButtonVariant::Secondary,
-                                                            AuiButtonSize::Sm,
-                                                            dark,
-                                                            move || {
-                                                                rec_secs.set(0);
-                                                                recording.set(true);
-                                                            },
-                                                        )
-                                                    }
-                                                }))
-                                                .child(aui_button_with_icon(
-                                                    Some(AuiIcon::Collapse),
-                                                    "Minimize",
-                                                    AuiButtonVariant::Ghost,
-                                                    AuiButtonSize::Sm,
-                                                    dark,
-                                                    move || modal_open.set(false),
-                                                )),
-                                        ),
-                                )
-                                .child(
-                                    view()
-                                        .flex_1()
-                                        .min_h(px(0.0))
-                                        .p(px(14.0))
-                                        .bg(hsla(0.62, 0.16, 0.13, 1.0))
-                                        .child(faux_window(u, true)),
-                                ),
-                        )),
-                ))
-                .into_element()
+                .pointer_events(move || {
+                    if visible.get() {
+                        PointerEvents::BoxNone
+                    } else {
+                        PointerEvents::None
+                    }
+                })
+                .flex()
+                .items_center()
+                .justify_center()
+                .on_cancel(move || {
+                    if modal_open.get_untracked() {
+                        modal_open.set(false);
+                    }
+                })
+                .child(
+                    aui_pop_presence(
+                        visible,
+                        view()
+                            .w(px(760.0))
+                            .h(px(520.0))
+                            .rounded(px(RADIUS_MODAL))
+                            .overflow_hidden()
+                            .border_1()
+                            .flex()
+                            .flex_col()
+                            .style_with(move |s| {
+                                let p = _aui_pal.get();
+                                s.bg(p.surface)
+                                    .border_color(p.overlay_ring)
+                                    .shadow(p.shadow_overlay())
+                            })
+                            .child(
+                                view()
+                                    .h(px(46.0))
+                                    .px(px(14.0))
+                                    .border_b_1()
+                                    .flex()
+                                    .flex_row()
+                                    .items_center()
+                                    .justify_between()
+                                    .style_with(move |s| s.border_color(_aui_pal.get().line))
+                                    .child(
+                                        view()
+                                            .flex()
+                                            .flex_row()
+                                            .items_center()
+                                            .gap(px(8.0))
+                                            .child(aui_pulse_dot(7.0, move || {
+                                                _aui_pal.get().success
+                                            }))
+                                            .child(
+                                                text(format!("{} · Live session", an))
+                                                    .text_size(px(13.0))
+                                                    .font_weight(FontWeight::MEDIUM)
+                                                    .style_with(move |s| {
+                                                        s.text_color(_aui_pal.get().ink)
+                                                    }),
+                                            ),
+                                    )
+                                    .child(
+                                        view()
+                                            .flex()
+                                            .flex_row()
+                                            .items_center()
+                                            .gap(px(8.0))
+                                            .child(dynamic(move || {
+                                                if recording.get() {
+                                                    aui_button_with_icon(
+                                                        Some(AuiIcon::RecordDot),
+                                                        format!("Stop {}", fmt_time()),
+                                                        AuiButtonVariant::Danger,
+                                                        AuiButtonSize::Sm,
+                                                        dark,
+                                                        move || {
+                                                            recording.set(false);
+                                                            rec_secs.set(0);
+                                                        },
+                                                    )
+                                                } else {
+                                                    aui_button_with_icon(
+                                                        Some(AuiIcon::RecordDot),
+                                                        "Teach a task",
+                                                        AuiButtonVariant::Secondary,
+                                                        AuiButtonSize::Sm,
+                                                        dark,
+                                                        move || {
+                                                            rec_secs.set(0);
+                                                            recording.set(true);
+                                                        },
+                                                    )
+                                                }
+                                            }))
+                                            .child(aui_button_with_icon(
+                                                Some(AuiIcon::Collapse),
+                                                "Minimize",
+                                                AuiButtonVariant::Ghost,
+                                                AuiButtonSize::Sm,
+                                                dark,
+                                                move || modal_open.set(false),
+                                            )),
+                                    ),
+                            )
+                            .child(
+                                view()
+                                    .flex_1()
+                                    .min_h(px(0.0))
+                                    .p(px(14.0))
+                                    .bg(hsla(0.62, 0.16, 0.13, 1.0))
+                                    .child(faux_window(u, true)),
+                            ),
+                    )
+                    .max_w(percentage(0.92))
+                    .max_h(percentage(0.88)),
+                );
+
+            vec![backdrop.into_element(), panel_layer.into_element()]
         },
     );
 

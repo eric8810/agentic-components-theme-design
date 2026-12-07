@@ -199,12 +199,6 @@ impl IntoElement for AuiSelect {
             })
         };
 
-        on_key("escape", move |_| {
-            if open.get_untracked() {
-                open.set(false);
-            }
-        });
-
         let list_scroll = element_ref();
         let scroll_opt_into_view = move |idx: usize| {
             let row_y = (idx as f32) * 34.0;
