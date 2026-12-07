@@ -333,3 +333,63 @@ fn aui_palette_handle_propagates_all_4_themes() {
     app.press("Switch HC").unwrap();
     app.wait_for("PALETTE=HighContrast").unwrap();
 }
+
+#[component]
+fn VirtualList10kShowcase() -> impl IntoElement {
+    let total = signal(10_000usize);
+    AuiRoot::new().clock(AuiClock::instant()).content(move || {
+        let ctx = use_aui_theme();
+        view()
+            .w_full()
+            .h(px(360.0))
+            .flex()
+            .flex_col()
+            .gap(px(8.0))
+            .child(
+                AuiButton::new("Clear List")
+                    .variant(AuiButtonVariant::Ghost)
+                    .on_press(move || total.set(0)),
+            )
+            .child(
+                view().flex_1().min_h(px(0.0)).child(
+                    AuiVirtualList::new(total, move |pos| {
+                        view()
+                            .h(px(36.0))
+                            .px(px(12.0))
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .justify_between()
+                            .child(
+                                text(move || format!("Audit Event #{:05}", pos.index() + 1))
+                                    .text_size(px(12.5))
+                                    .style_with(move |s| s.text_color(ctx.palette().ink)),
+                            )
+                            .child(
+                                text(move || format!("row {}/{}", pos.index() + 1, pos.count()))
+                                    .text_size(px(11.0))
+                                    .style_with(move |s| s.text_color(ctx.palette().ink_3)),
+                            )
+                    })
+                    .estimated_item_size(36.0)
+                    .dividers(true)
+                    .framed(true)
+                    .empty(AuiEmptyState::new("No audit events")),
+                ),
+            )
+    })
+}
+
+#[test]
+fn virtual_list_renders_10000_rows_with_cell_recycling() {
+    let mut cfg = EngineConfig::new(Root::of::<VirtualList10kShowcase>());
+    cfg.viewport = Size::new(px(640.0), px(420.0));
+    let mut app = Headless::start(cfg).unwrap();
+    app.wait_for("Audit Event #00001").unwrap();
+    assert!(app.screen().shows("row 1/10000"));
+    // Verify O(viewport) recycling: row #10000 is NOT materialized at scroll top!
+    assert!(!app.screen().shows("Audit Event #10000"));
+
+    app.press("Clear List").unwrap();
+    app.wait_for("No audit events").unwrap();
+}

@@ -575,6 +575,35 @@ pub fn layout_surfaces_section(dark: Signal<bool>) -> View {
                 ),
         );
 
+    let vlist_body = {
+        let ctx = use_aui_theme();
+        view().w_full().h(px(210.0)).child(
+            AuiVirtualList::new(10_000usize, move |pos| {
+                view()
+                    .h(px(34.0))
+                    .px(px(12.0))
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        text(move || format!("Audit Stream Row #{:05}", pos.index() + 1))
+                            .text_size(px(12.5))
+                            .font_family("JetBrains Mono, ui-monospace, monospace")
+                            .style_with(move |s| s.text_color(ctx.palette().ink)),
+                    )
+                    .child(
+                        text(move || format!("{} / 10,000", pos.index() + 1))
+                            .text_size(px(11.0))
+                            .style_with(move |s| s.text_color(ctx.palette().ink_3)),
+                    )
+            })
+            .estimated_item_size(34.0)
+            .dividers(true)
+            .framed(true),
+        )
+    };
+
     view()
         .w_full()
         .flex()
@@ -587,6 +616,13 @@ pub fn layout_surfaces_section(dark: Signal<bool>) -> View {
             "Core-driven 1px hairline divider illuminating to accent on hover/drag",
             None,
             split_demo,
+            dark,
+        ))
+        .child(specimen_frame(
+            "AuiVirtualList (10,000 Virtualized Rows · O(viewport) Cell Recycling)",
+            "Native nsh_core::virtual_list handling 10k+ rows with hairline dividers and zero full-tree layout",
+            None,
+            vlist_body,
             dark,
         ))
         .child(specimen_frame(

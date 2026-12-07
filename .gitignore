@@ -5,6 +5,7 @@ examples/vue-harness/node_modules/
 examples/vue-harness/dist/
 
 # Rust / NSH
+/target/
 examples/nsh/target/
 examples/nsh-harness/target/
 crates/aui-nsh/target/

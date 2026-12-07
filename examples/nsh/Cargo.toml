@@ -1,8 +1,11 @@
 [package]
 name = "aui-example-nsh"
-version = "0.2.0"
-edition = "2024"
-license = "MIT"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
 description = "Agentic UI Standard (AUI) v1.0 interactive Component Gallery built on crates/aui-nsh (all Track A controls & Track B agent primitives)."
 
 [lib]

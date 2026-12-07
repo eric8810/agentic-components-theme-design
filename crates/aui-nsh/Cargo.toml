@@ -1,9 +1,15 @@
 [package]
 name = "aui-nsh"
-version = "0.2.0"
-edition = "2024"
-license = "MIT"
-description = "Production Agentic UI Standard (AUI) component library for Native Shell (NSH): tokens, 90 vector icons, compositor motion, general controls, and agent primitives."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+readme = "README.md"
+description = "Production Agentic UI Standard (AUI) component library for Native Shell (NSH): tokens, 90 vector icons, compositor motion, virtualized lists, general controls, and AI agent primitives."
+keywords = ["ui", "gui", "agent", "nsh", "design-system"]
+categories = ["gui", "rendering"]
 
 [lib]
 name = "aui_nsh"

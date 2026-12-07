@@ -16,6 +16,7 @@ pub mod select;
 pub mod split_pane;
 pub mod tabs;
 pub mod toast;
+pub mod virtual_list;
 
 pub use basic::*;
 pub use choice::*;
@@ -27,3 +28,4 @@ pub use select::*;
 pub use split_pane::*;
 pub use tabs::*;
 pub use toast::*;
+pub use virtual_list::*;

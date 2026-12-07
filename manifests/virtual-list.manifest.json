@@ -1,0 +1,102 @@
+{
+  "$schema": "../schemas/component-manifest.schema.json",
+  "id": "virtual-list",
+  "name": "AuiVirtualList",
+  "layer": "behavior",
+  "category": "data-context",
+  "status": "stable",
+  "summary": "True O(viewport) cell-recycling virtualized list and multi-column grid built on nsh_core::virtual_list with optional AUI hairline dividers and native follow_end pin-to-bottom.",
+  "dependencies": [
+    "divider",
+    "empty-state"
+  ],
+  "anatomy": [
+    {
+      "part": "viewport",
+      "role": "Virtualized scrollable container recycling only visible row cells",
+      "surface": "color.surface.surface",
+      "radius": "radius.card"
+    },
+    {
+      "part": "cell",
+      "role": "Recycled row cell bound to reactive AuiListPosition",
+      "surface": "color.surface.transparent",
+      "radius": "radius.none"
+    },
+    {
+      "part": "separator",
+      "role": "Optional 1px hairline row divider",
+      "surface": "color.border.default",
+      "radius": "radius.none",
+      "optional": true
+    }
+  ],
+  "tokens": {
+    "surfaces": [
+      "color.surface.surface",
+      "color.surface.inset",
+      "color.surface.field"
+    ],
+    "inks": [
+      "color.ink.primary",
+      "color.ink.secondary",
+      "color.ink.tertiary"
+    ],
+    "borders": [
+      "color.border.default",
+      "color.border.strong"
+    ],
+    "radii": [
+      "radius.chip",
+      "radius.control",
+      "radius.card"
+    ],
+    "motion": [
+      "motion.duration.fast",
+      "motion.spring.snappy"
+    ]
+  },
+  "states": [
+    {
+      "name": "idle",
+      "visualDiff": "Resting virtualized viewport displaying visible slice"
+    },
+    {
+      "name": "scrolling",
+      "visualDiff": "Recycles cells across 10,000+ rows at 120fps without full-tree layout"
+    },
+    {
+      "name": "empty",
+      "visualDiff": "Displays optional empty slot when item count is 0"
+    }
+  ],
+  "accessibility": {
+    "role": "list",
+    "liveRegion": "off",
+    "keyboard": [
+      {
+        "key": "PageUp/PageDown",
+        "action": "Scroll viewport by page"
+      },
+      {
+        "key": "Home/End",
+        "action": "Jump to first or last virtualized item"
+      }
+    ],
+    "reducedMotion": "Disable animated follow-end scroll transitions while preserving virtualization"
+  },
+  "platformMatrix": {
+    "web": {
+      "tier": "full",
+      "degradation": "None"
+    },
+    "gpuNative": {
+      "tier": "full",
+      "degradation": "Native Rust cell recycling via nsh_core::virtual_list"
+    },
+    "tui": {
+      "tier": "adapted",
+      "degradation": "Viewport-windowed terminal list rows"
+    }
+  }
+}

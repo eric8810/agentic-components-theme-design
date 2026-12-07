@@ -1,0 +1,44 @@
+name: AUI Standard & Rust Workspace CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  conformance:
+    name: Manifests, Tokens & Static Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate component manifests & conformance audit
+        run: python3 scripts/validate-manifests.py
+      - name: Verify generated tokens match single source of truth
+        run: |
+          python3 scripts/generate-tokens.py
+          git diff --exit-code
+
+  rust-workspace:
+    name: Rust NSH Feature Matrix & Workspace Tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Feature matrix compile checks
+        run: |
+          cargo check -p aui-nsh --no-default-features
+          cargo check -p aui-nsh
+          cargo check -p aui-nsh --no-default-features --features "primitives,markdown"
+          cargo check -p aui-nsh --no-default-features --features "primitives,code-diff"
+          cargo check -p aui-nsh --no-default-features --features "primitives,terminal"
+      - name: Run full workspace test suite
+        run: cargo test --workspace --all-features
+      - name: Verify crates.io package archive list
+        run: cargo package -p aui-nsh --list

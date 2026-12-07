@@ -1,8 +1,11 @@
 [package]
 name = "aui-harness-nsh"
-version = "0.2.0"
-edition = "2024"
-license = "MIT"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
 description = "v1.0 Flagship Agentic Harness built on crates/aui-nsh (AuiRoot, 4 themes, ⌘K CommandPalette, Pin-to-Bottom AuiThreadViewport, Track A & Track B primitives)."
 
 [lib]
