@@ -393,3 +393,84 @@ fn virtual_list_renders_10000_rows_with_cell_recycling() {
     app.press("Clear List").unwrap();
     app.wait_for("No audit events").unwrap();
 }
+
+#[component]
+fn VirtualListChatFeedShowcase() -> impl IntoElement {
+    let rows = signal((1..=30usize).map(|i| format!("Msg #{i:02}")).collect::<Vec<_>>());
+    let viewable_label = signal("viewable=none".to_string());
+    let list_ref = element_ref();
+
+    AuiRoot::new().clock(AuiClock::instant()).content(move || {
+        let ctx = use_aui_theme();
+        view()
+            .w_full()
+            .h(px(360.0))
+            .flex()
+            .flex_col()
+            .gap(px(6.0))
+            .child(
+                view()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(8.0))
+                    .child(
+                        AuiButton::new("Prepend Older")
+                            .variant(AuiButtonVariant::Ghost)
+                            .on_press(move || {
+                                rows.update(|list| {
+                                    list.insert(0, "Older #00".to_string());
+                                });
+                            }),
+                    )
+                    .child(text(move || viewable_label.get()).text_size(px(11.0))),
+            )
+            .child(
+                view().flex_1().min_h(px(0.0)).child(
+                    AuiVirtualList::new(
+                        move || rows.with(|r| r.len()),
+                        move |pos| {
+                            let label = computed(move || {
+                                rows.with(|r| r.get(pos.index()).cloned().unwrap_or_default())
+                            });
+                            view().h(px(40.0)).px(px(12.0)).child(
+                                text(move || label.get())
+                                    .text_size(px(12.5))
+                                    .style_with(move |s| s.text_color(ctx.palette().ink)),
+                            )
+                        },
+                    )
+                    .element_ref(&list_ref)
+                    .keys(move || rows.with(|r| r.clone()))
+                    .estimated_item_size(40.0)
+                    .row_gap(6.0)
+                    .initial_scroll_at_end()
+                    .follow_end(48.0)
+                    .load_more_at_start_threshold(1.25)
+                    .on_viewable_items_change(move |v| {
+                        if let Some((f, l)) = v.viewable
+                            && l >= f
+                        {
+                            viewable_label.set("viewable-ok".to_string());
+                        }
+                    }),
+                ),
+            )
+    })
+}
+
+#[test]
+fn virtual_list_chat_keys_initial_end_and_viewability_work() {
+    let mut cfg = EngineConfig::new(Root::of::<VirtualListChatFeedShowcase>());
+    cfg.viewport = Size::new(px(640.0), px(420.0));
+    let mut app = Headless::start(cfg).unwrap();
+
+    // `initial_scroll_at_end` opens directly at the newest row (`Msg #30`), not row #01.
+    app.wait_for("Msg #30").unwrap();
+    assert!(!app.screen().shows("Msg #01"));
+
+    // Prepending an older row with `.keys(...)` keeps the tail visible without jumping.
+    app.press("Prepend Older").unwrap();
+    app.wait_for("Msg #30").unwrap();
+    app.wait_for("viewable-ok").unwrap();
+}

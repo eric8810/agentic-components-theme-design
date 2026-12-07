@@ -2,7 +2,12 @@
 //! with shimmering active label, rotating vector chevron, `aui_collapsible` spring height
 //! reveal, vertical rail, colored source dots / Globe icon, and auto-collapse on settle.
 
-use nsh_core::prelude::*;
+use std::rc::Rc;
+
+use nsh_core::{
+    element::Reactive,
+    prelude::*,
+};
 
 use crate::{
     icons::{AuiIcon, aui_chevron_animated, aui_icon_reactive},
@@ -18,7 +23,7 @@ pub enum ThinkingVariant {
     Coding,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ThinkingRow {
     pub primary: String,
     pub secondary: Option<String>,
@@ -383,4 +388,190 @@ pub fn thinking_state(
     });
 
     view().flex().flex_col().child(header).child(body)
+}
+
+/// Backend-driven controlled `ThinkingState` with ZERO internal demo timers.
+///
+/// Historical settled messages render directly in their terminal collapsed/expanded
+/// state even under `AuiClock::live()`, while live streaming reasoning traces show
+/// shimmering status text and spring-animated collapsible rows via `aui_collapsible`.
+#[allow(clippy::too_many_arguments)]
+pub fn thinking_state_controlled(
+    variant: ThinkingVariant,
+    streaming: Reactive<bool>,
+    open: Option<Reactive<bool>>,
+    active_label: Reactive<String>,
+    done_label: Reactive<String>,
+    rows: Rc<dyn Fn() -> Vec<ThinkingRow>>,
+    on_toggle: Option<Rc<dyn Fn()>>,
+) -> View {
+    let ctx = use_aui_theme();
+    let streaming_rc = Rc::new(streaming);
+    let active_rc = Rc::new(active_label);
+    let done_rc = Rc::new(done_label);
+    let rows_rc = rows;
+
+    let streaming_memo = computed(move || streaming_rc.get());
+    let local_open = signal(streaming_memo.get_untracked());
+    let open_memo = if let Some(ext_open) = open {
+        computed(move || ext_open.get())
+    } else {
+        computed(move || streaming_memo.get() || local_open.get())
+    };
+
+    let on_toggle_press = on_toggle;
+    let has_external_open = on_toggle_press.is_some();
+
+    let header = view()
+        .h(px(28.0))
+        .flex()
+        .flex_row()
+        .items_center()
+        .gap(px(7.0))
+        .cursor(Cursor::Pointer)
+        .on_press(move || {
+            if let Some(cb) = &on_toggle_press {
+                cb();
+            } else if !has_external_open {
+                local_open.set(!local_open.get_untracked());
+            }
+        })
+        .child(aui_icon_reactive(AuiIcon::Sparkle, 15.0, move || {
+            let p = ctx.palette();
+            if streaming_memo.get() { p.ink_2 } else { p.ink_3 }
+        }))
+        .child(aui_shimmer_text(
+            move || {
+                if streaming_memo.get() {
+                    active_rc.get()
+                } else {
+                    done_rc.get()
+                }
+            },
+            move || streaming_memo.get(),
+            13.0,
+            FontWeight::MEDIUM,
+            ctx.dark,
+        ))
+        .child(aui_chevron_animated(
+            AuiIcon::ChevronRight,
+            13.0,
+            move || open_memo.get(),
+            90.0,
+            move || ctx.palette().ink_3,
+        ));
+
+    let body = aui_collapsible(
+        move || open_memo.get(),
+        move || {
+            let rows_inner = rows_rc.clone();
+            dynamic(move || {
+                let items = rows_inner();
+                let is_streaming = streaming_memo.get();
+
+                let rail = view()
+                    .w(px(1.5))
+                    .rounded(px(RADIUS_PILL))
+                    .style_with(move |s| s.bg(ctx.palette().line_strong));
+
+                let mut list = view().flex_1().flex().flex_col().gap(px(7.0)).pb(px(4.0));
+                let last_idx = items.len().saturating_sub(1);
+
+                for (idx, row) in items.into_iter().enumerate() {
+                    let row_done = !is_streaming || idx < last_idx;
+                    let leading: AnyElement = match variant {
+                        ThinkingVariant::Search => {
+                            let dot_hue = match idx % 3 {
+                                0 => AuiTagHue::Cyan.base_color(),
+                                1 => AuiTagHue::Amber.base_color(),
+                                _ => AuiTagHue::Green.base_color(),
+                            };
+                            view()
+                                .w(px(14.0))
+                                .h(px(14.0))
+                                .flex_shrink_0()
+                                .rounded(px(4.0))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(with_alpha(dot_hue, 0.16))
+                                .child(aui_icon_reactive(AuiIcon::Globe, 10.0, move || dot_hue))
+                                .into_element()
+                        }
+                        _ => view()
+                            .w(px(14.0))
+                            .h(px(14.0))
+                            .flex_shrink_0()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .child(if row_done {
+                                aui_icon_reactive(AuiIcon::Check, 12.0, move || {
+                                    ctx.palette().ink_3
+                                })
+                                .into_element()
+                            } else {
+                                view()
+                                    .w(px(6.0))
+                                    .h(px(6.0))
+                                    .rounded(px(RADIUS_PILL))
+                                    .style_with(move |s| s.bg(ctx.palette().accent))
+                                    .into_element()
+                            })
+                            .into_element(),
+                    };
+
+                    let mut row_el = view()
+                        .flex()
+                        .flex_row()
+                        .items_center()
+                        .gap(px(7.0))
+                        .child(leading)
+                        .child(
+                            text(row.primary)
+                                .text_size(px(12.5))
+                                .style_with(move |s| s.text_color(ctx.palette().ink_2)),
+                        );
+
+                    if let Some(sec) = row.secondary {
+                        row_el = row_el.child(
+                            text(sec)
+                                .text_size(px(12.0))
+                                .style_with(move |s| s.text_color(ctx.palette().ink_3)),
+                        );
+                    }
+                    if let Some(a) = row.add {
+                        row_el = row_el.child(
+                            text(format!("+{a}"))
+                                .text_size(px(11.5))
+                                .font_weight(FontWeight::MEDIUM)
+                                .style_with(move |s| s.text_color(ctx.palette().success)),
+                        );
+                    }
+                    if let Some(d) = row.del {
+                        row_el = row_el.child(
+                            text(format!("-{d}"))
+                                .text_size(px(11.5))
+                                .font_weight(FontWeight::MEDIUM)
+                                .style_with(move |s| s.text_color(ctx.palette().danger)),
+                        );
+                    }
+                    list = list.child(row_el);
+                }
+
+                view()
+                    .pt(px(6.0))
+                    .pl(px(7.0))
+                    .flex()
+                    .flex_row()
+                    .gap(px(12.0))
+                    .child(rail)
+                    .child(list)
+                    .into_element()
+            })
+            .into_element()
+        },
+    );
+
+    view().w_full().flex().flex_col().child(header).child(body)
 }

@@ -2,11 +2,13 @@
 //! vertical `1px line` rails, role badges, live status indicators, token/duration summaries,
 //! and spring-collapsible per-subagent execution steps.
 
+use std::rc::Rc;
+
 use nsh_core::prelude::*;
 
 use crate::{
-    atoms::aui_progress_ring,
-    controls::basic::AuiBadge,
+    atoms::{AuiButtonSize, AuiButtonVariant, aui_progress_ring},
+    controls::basic::{AuiBadge, AuiButton},
     icons::{AuiIcon, aui_chevron_animated, aui_icon_reactive},
     motion::{DUR_INSTANT_MS, PRESS_SCALE_ROW, aui_collapsible, aui_fade_up, aui_press},
     theme::{AuiTagHue, AuiTone, RADIUS_CONTROL, aui_surface_card, tag_hue_for_name, use_aui_theme},
@@ -71,6 +73,10 @@ impl AuiSubagentNode {
 pub struct AuiSubagentTree {
     title: String,
     agents: Vec<AuiSubagentNode>,
+    action_label: Option<String>,
+    on_action: Option<Rc<dyn Fn(String)>>,
+    settled_badge: Option<String>,
+    active_badge_suffix: Option<String>,
 }
 
 impl AuiSubagentTree {
@@ -78,7 +84,35 @@ impl AuiSubagentTree {
         Self {
             title: title.into(),
             agents,
+            action_label: None,
+            on_action: None,
+            settled_badge: None,
+            active_badge_suffix: None,
         }
+    }
+
+    /// Label for the per-subagent action button (rendered alongside the toggle row when `on_action` is set).
+    pub fn action_label(mut self, label: impl Into<String>) -> Self {
+        self.action_label = Some(label.into());
+        self
+    }
+
+    /// Invoked with `agent.id` when the user presses a subagent's action button (e.g. open side thread).
+    pub fn on_action(mut self, f: impl Fn(String) + 'static) -> Self {
+        self.on_action = Some(Rc::new(f));
+        self
+    }
+
+    /// Customize the header badge text when no subagents are running (default `"All settled"`).
+    pub fn settled_badge(mut self, label: impl Into<String>) -> Self {
+        self.settled_badge = Some(label.into());
+        self
+    }
+
+    /// Customize the active badge suffix when subagents are running (default `"active"`).
+    pub fn active_badge_suffix(mut self, suffix: impl Into<String>) -> Self {
+        self.active_badge_suffix = Some(suffix.into());
+        self
     }
 }
 
@@ -99,11 +133,21 @@ impl IntoElement for AuiSubagentTree {
             .flex_col()
             .gap(px(8.0));
 
+        let action_label_opt = self.action_label;
+        let on_action_opt = self.on_action;
+        let settled_badge = self
+            .settled_badge
+            .unwrap_or_else(|| "All settled".to_string());
+        let active_badge_suffix = self
+            .active_badge_suffix
+            .unwrap_or_else(|| "active".to_string());
+
         for (idx, agent) in self.agents.into_iter().enumerate() {
             let status = agent.status;
             let row_open = signal(status == AuiSubagentStatus::Running);
             let hue: AuiTagHue = tag_hue_for_name(&agent.role);
             let steps = agent.steps;
+            let agent_id = agent.id;
 
             let status_icon = match status {
                 AuiSubagentStatus::Running => {
@@ -123,32 +167,45 @@ impl IntoElement for AuiSubagentTree {
             };
 
             let row_hov = signal(false);
-            let row_hdr = aui_press(
+            let mut right_side = view()
+                .flex_shrink_0()
+                .flex()
+                .flex_row()
+                .items_center()
+                .gap(px(8.0));
+
+            let has_metrics = !agent.tokens.trim().is_empty() || !agent.elapsed.trim().is_empty();
+            if has_metrics {
+                let metrics_text = match (agent.tokens.trim().is_empty(), agent.elapsed.trim().is_empty()) {
+                    (false, false) => format!("{} · {}", agent.tokens, agent.elapsed),
+                    (false, true) => agent.tokens,
+                    (true, false) => agent.elapsed,
+                    (true, true) => String::new(),
+                };
+                right_side = right_side.child(
+                    text(metrics_text)
+                        .text_size(px(11.5))
+                        .font_family("JetBrains Mono, ui-monospace, monospace")
+                        .style_with(move |s| s.text_color(ctx.palette().ink_3)),
+                );
+            }
+
+            let toggle_area = aui_press(
                 PRESS_SCALE_ROW,
                 view()
-                    .w_full()
-                    .px(px(10.0))
-                    .py(px(8.0))
-                    .rounded(px(RADIUS_CONTROL))
-                    .border_1()
+                    .flex_1()
+                    .min_w(px(0.0))
                     .cursor(Cursor::Pointer)
-                    .transition_colors()
-                    .duration(DUR_INSTANT_MS)
-                    .on_mouse_enter(move |_: &MouseEvent| row_hov.set(true))
-                    .on_mouse_leave(move |_: &MouseEvent| row_hov.set(false))
                     .on_press(move || row_open.set(!row_open.get_untracked()))
                     .flex()
                     .flex_row()
                     .items_center()
                     .justify_between()
                     .gap(px(10.0))
-                    .style_with(move |s| {
-                        let p = ctx.palette();
-                        s.bg(if row_hov.get() { p.hover } else { p.inset })
-                            .border_color(if row_hov.get() { p.line_strong } else { p.line })
-                    })
                     .child(
                         view()
+                            .flex_1()
+                            .min_w(px(0.0))
                             .flex()
                             .flex_row()
                             .items_center()
@@ -169,13 +226,44 @@ impl IntoElement for AuiSubagentTree {
                             )
                             .child(AuiBadge::new(agent.model).hue(hue)),
                     )
-                    .child(
-                        text(format!("{} · {}", agent.tokens, agent.elapsed))
-                            .text_size(px(11.5))
-                            .font_family("JetBrains Mono, ui-monospace, monospace")
-                            .style_with(move |s| s.text_color(ctx.palette().ink_3)),
-                    ),
+                    .child(right_side),
             );
+
+            let mut row_hdr = view()
+                .w_full()
+                .px(px(10.0))
+                .py(px(8.0))
+                .rounded(px(RADIUS_CONTROL))
+                .border_1()
+                .transition_colors()
+                .duration(DUR_INSTANT_MS)
+                .on_mouse_enter(move |_: &MouseEvent| row_hov.set(true))
+                .on_mouse_leave(move |_: &MouseEvent| row_hov.set(false))
+                .flex()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .gap(px(8.0))
+                .style_with(move |s| {
+                    let p = ctx.palette();
+                    s.bg(if row_hov.get() { p.hover } else { p.inset })
+                        .border_color(if row_hov.get() { p.line_strong } else { p.line })
+                })
+                .child(toggle_area);
+
+            if let Some(ref on_act) = on_action_opt {
+                let act_cb = on_act.clone();
+                let id_for_act = agent_id;
+                let lbl = action_label_opt
+                    .clone()
+                    .unwrap_or_else(|| "Inspect".to_string());
+                row_hdr = row_hdr.child(
+                    AuiButton::new(lbl)
+                        .variant(AuiButtonVariant::Ghost)
+                        .size(AuiButtonSize::Xs)
+                        .on_press(move || act_cb(id_for_act.clone())),
+                );
+            }
 
             let detail = aui_collapsible(
                 move || row_open.get(),
@@ -254,11 +342,11 @@ impl IntoElement for AuiSubagentTree {
                             ),
                     )
                     .child(if running_n > 0 {
-                        AuiBadge::new(format!("{running_n} active"))
+                        AuiBadge::new(format!("{running_n} {active_badge_suffix}"))
                             .tone(AuiTone::Accent)
                             .pulse()
                     } else {
-                        AuiBadge::new("All settled")
+                        AuiBadge::new(settled_badge)
                             .tone(AuiTone::Success)
                             .dot()
                     }),

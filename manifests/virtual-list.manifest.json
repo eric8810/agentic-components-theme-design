@@ -5,7 +5,7 @@
   "layer": "behavior",
   "category": "data-context",
   "status": "stable",
-  "summary": "True O(viewport) cell-recycling virtualized list and multi-column grid built on nsh_core::virtual_list with optional AUI hairline dividers and native follow_end pin-to-bottom.",
+  "summary": "True O(viewport) cell-recycling virtualized list and multi-column grid built on nsh_core::virtual_list with splice-anchored keys, start/end auto-pagination hooks, viewability/scroll callbacks, initial_scroll_at_end, follow_end, and optional AUI hairline dividers.",
   "dependencies": [
     "divider",
     "empty-state"

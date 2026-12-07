@@ -7,7 +7,10 @@
 
 use std::{collections::HashMap, rc::Rc};
 
-use nsh_core::prelude::*;
+use nsh_core::{
+    element::{IntoReactive, Reactive},
+    prelude::*,
+};
 
 use crate::{
     atoms::{AuiButtonSize, AuiButtonVariant, aui_entity_chip, aui_tag_pill, aui_value_pill},
@@ -23,7 +26,8 @@ use crate::{
         SidebarRecentItem, StreamingSource, StreamingTextProps, TaskRowItem, TaskRowsProps,
         TaskRowsVariant, ThinkingRow, ThinkingStateProps, ThinkingVariant, ToolChipsProps,
         ToolDiffFile, ToolStep, agent_screen, approval_card, context_cards, loading_state,
-        prompt_bar, sidebar_nav, streaming_text, task_rows, thinking_state, tool_chips,
+        prompt_bar, sidebar_nav, streaming_text, task_rows, thinking_state,
+        thinking_state_controlled, tool_chips,
     },
     theme::{
         AuiSize, AuiTone, RADIUS_CARD, RADIUS_CHIP, RADIUS_CONTROL, RADIUS_PILL, aui_surface_card,
@@ -987,6 +991,12 @@ impl IntoElement for AuiLoadingState {
 pub struct AuiThinkingState {
     props: ThinkingStateProps,
     on_settled: Option<Box<dyn Fn() + 'static>>,
+    streaming: Option<Reactive<bool>>,
+    open: Option<Reactive<bool>>,
+    active_label_reactive: Option<Reactive<String>>,
+    done_label_reactive: Option<Reactive<String>>,
+    rows_reactive: Option<Rc<dyn Fn() -> Vec<ThinkingRow>>>,
+    on_toggle: Option<Rc<dyn Fn()>>,
 }
 
 impl Default for AuiThinkingState {
@@ -1000,6 +1010,12 @@ impl AuiThinkingState {
         Self {
             props: ThinkingStateProps::default(),
             on_settled: None,
+            streaming: None,
+            open: None,
+            active_label_reactive: None,
+            done_label_reactive: None,
+            rows_reactive: None,
+            on_toggle: None,
         }
     }
 
@@ -1010,6 +1026,51 @@ impl AuiThinkingState {
 
     pub fn rows(mut self, rows: Vec<ThinkingRow>) -> Self {
         self.props.rows = Some(rows);
+        self
+    }
+
+    /// Controlled reactive reasoning rows (enables zero-timer backend-driven mode).
+    pub fn rows_reactive(mut self, rows: impl Fn() -> Vec<ThinkingRow> + 'static) -> Self {
+        self.rows_reactive = Some(Rc::new(rows));
+        self
+    }
+
+    /// Controlled live streaming flag (enables zero-timer backend-driven mode so
+    /// settled historical messages never replay animations under `AuiClock::live()`).
+    pub fn streaming(mut self, streaming: impl IntoReactive<bool>) -> Self {
+        self.streaming = Some(streaming.into_reactive());
+        self
+    }
+
+    /// Controlled disclosure open state (persists across virtual list recycling or tab switches).
+    pub fn open(mut self, open: impl IntoReactive<bool>) -> Self {
+        self.open = Some(open.into_reactive());
+        self
+    }
+
+    /// Callback invoked when the user presses the thinking header to toggle disclosure.
+    pub fn on_toggle(mut self, f: impl Fn() + 'static) -> Self {
+        self.on_toggle = Some(Rc::new(f));
+        self
+    }
+
+    /// Reactive label shown while `streaming` is true (e.g. `"Thinking…"` / `"正在思考…"`).
+    pub fn active_label(mut self, label: impl IntoReactive<String>) -> Self {
+        let reactive = label.into_reactive();
+        if let Reactive::Static(ref s) = reactive {
+            self.props.active_label = Some(s.clone());
+        }
+        self.active_label_reactive = Some(reactive);
+        self
+    }
+
+    /// Reactive label shown once settled (e.g. `"Thought for 2.4s"` / `"已思考 2.4s"`).
+    pub fn done_label(mut self, label: impl IntoReactive<String>) -> Self {
+        let reactive = label.into_reactive();
+        if let Reactive::Static(ref s) = reactive {
+            self.props.done_label = Some(s.clone());
+        }
+        self.done_label_reactive = Some(reactive);
         self
     }
 
@@ -1026,6 +1087,38 @@ impl AuiThinkingState {
 
 impl IntoElement for AuiThinkingState {
     fn into_element(self) -> AnyElement {
+        let controlled = self.streaming.is_some()
+            || self.open.is_some()
+            || self.rows_reactive.is_some()
+            || self.on_toggle.is_some();
+        if controlled {
+            let streaming = self.streaming.unwrap_or(Reactive::Static(false));
+            let active_label = self
+                .active_label_reactive
+                .or_else(|| self.props.active_label.map(Reactive::Static))
+                .unwrap_or_else(|| Reactive::Static("Thinking…".to_string()));
+            let done_label = self
+                .done_label_reactive
+                .or_else(|| self.props.done_label.map(Reactive::Static))
+                .unwrap_or_else(|| Reactive::Static("Thought process".to_string()));
+            let rows: Rc<dyn Fn() -> Vec<ThinkingRow>> =
+                if let Some(rf) = self.rows_reactive {
+                    rf
+                } else {
+                    let static_rows = self.props.rows.unwrap_or_default();
+                    Rc::new(move || static_rows.clone())
+                };
+            return thinking_state_controlled(
+                self.props.variant,
+                streaming,
+                self.open,
+                active_label,
+                done_label,
+                rows,
+                self.on_toggle,
+            )
+            .into_element();
+        }
         let ctx = use_aui_theme();
         thinking_state(self.props, ctx.dark, self.on_settled).into_element()
     }

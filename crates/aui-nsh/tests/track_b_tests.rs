@@ -210,3 +210,81 @@ fn track_b_all_10_next_gen_primitives_interact_cleanly() {
     app.press("End").unwrap();
     app.wait_for("TrackB: Voice:Deploy staging build").unwrap();
 }
+
+#[component]
+fn ProductionChatControlsShowcase() -> impl IntoElement {
+    let thinking_open = signal(false);
+    let action_log = signal("Action: none".to_string());
+
+    AuiRoot::new().clock(AuiClock::live()).content(move || {
+        provide_aui_markdown_theme();
+        let ctx = use_aui_theme();
+        let agents = vec![
+            AuiSubagentNode::new("sub-42", "Debugger", "DeepSeek V4", AuiSubagentStatus::Done)
+                .summary("Root cause verified")
+                .metrics("1.4k tok", "1.8s"),
+        ];
+
+        view()
+            .w_full()
+            .p(px(16.0))
+            .flex()
+            .flex_col()
+            .gap(px(12.0))
+            .child(text(move || action_log.get()).text_size(px(12.0)))
+            .child(
+                AuiThinkingState::new()
+                    .streaming(false)
+                    .open(thinking_open)
+                    .done_label("Thought for 1.5s")
+                    .rows_reactive(|| vec![ThinkingRow::new("Inspecting historical cache")])
+                    .on_toggle(move || thinking_open.set(!thinking_open.get_untracked())),
+            )
+            .child(
+                AuiMarkdown::new("Single-view paragraph with **highlight target** inside.")
+                    .single_view(true)
+                    .streaming(false)
+                    .extensions(|| {
+                        vec![AuiMarkdownExtension::pattern(
+                            "hit",
+                            "(?i)highlight target",
+                        )]
+                    })
+                    .render_custom(move |node| {
+                        text(format!("[HIT:{}]", node.text))
+                            .text_size(px(13.0))
+                            .style_with(move |s| s.text_color(ctx.palette().accent_ink))
+                    }),
+            )
+            .child(
+                AuiSubagentTree::new("Delegations", agents)
+                    .settled_badge("All done")
+                    .action_label("Open Tab")
+                    .on_action(move |id| action_log.set(format!("Action: open:{id}"))),
+            )
+    })
+}
+
+#[test]
+fn production_controlled_thinking_single_view_markdown_and_subagent_action_work() {
+    let mut cfg = EngineConfig::new(Root::of::<ProductionChatControlsShowcase>());
+    cfg.viewport = Size::new(px(900.0), px(720.0));
+    let mut app = Headless::start(cfg).unwrap();
+
+    // 1. Controlled settled `AuiThinkingState` under `AuiClock::live()` does NOT replay or auto-open.
+    app.wait_for("Thought for 1.5s").unwrap();
+    assert!(
+        !app.screen().shows("Inspecting historical cache"),
+        "controlled settled thinking must stay collapsed under live clock"
+    );
+    app.press("Thought for 1.5s").unwrap();
+    app.wait_for("Inspecting historical cache").unwrap();
+
+    // 2. Single-view `AuiMarkdown` applies custom extensions cleanly.
+    app.wait_for("[HIT:highlight target]").unwrap();
+
+    // 3. `AuiSubagentTree` action button fires cleanly with agent ID.
+    assert!(app.screen().shows("All done"));
+    app.press("Open Tab").unwrap();
+    app.wait_for("Action: open:sub-42").unwrap();
+}

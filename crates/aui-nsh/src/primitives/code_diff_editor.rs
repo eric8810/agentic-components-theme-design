@@ -11,6 +11,11 @@ use nsh_base::{
 };
 use nsh_core::prelude::*;
 
+#[cfg(feature = "code-diff")]
+use crate::{
+    controls::basic::AuiIconButton,
+    theme::AuiSize,
+};
 use crate::{
     atoms::{AuiButtonSize, AuiButtonVariant},
     controls::{
@@ -117,6 +122,11 @@ pub struct AuiCodeDiffEditor {
     filename: String,
     source: DiffSource,
     height: f32,
+    fill_height: bool,
+    show_engine_badge: bool,
+    show_footer: bool,
+    initial_mode: AuiCodeDiffMode,
+    on_close: Option<Rc<dyn Fn()>>,
     on_apply: Option<Rc<dyn Fn(Vec<String>)>>,
     #[cfg(feature = "code-diff")]
     on_text_change: Option<Rc<dyn Fn(String, String)>>,
@@ -129,6 +139,11 @@ impl AuiCodeDiffEditor {
             filename: filename.into(),
             source: DiffSource::Hunks(hunks),
             height: 280.0,
+            fill_height: false,
+            show_engine_badge: true,
+            show_footer: true,
+            initial_mode: AuiCodeDiffMode::Unified,
+            on_close: None,
             on_apply: None,
             #[cfg(feature = "code-diff")]
             on_text_change: None,
@@ -150,6 +165,11 @@ impl AuiCodeDiffEditor {
                 new_text: new_text.into(),
             },
             height: 280.0,
+            fill_height: false,
+            show_engine_badge: true,
+            show_footer: true,
+            initial_mode: AuiCodeDiffMode::Unified,
+            on_close: None,
             on_apply: None,
             on_text_change: None,
         }
@@ -162,6 +182,11 @@ impl AuiCodeDiffEditor {
             filename: filename.into(),
             source: DiffSource::Patch(unified_patch.into()),
             height: 280.0,
+            fill_height: false,
+            show_engine_badge: true,
+            show_footer: true,
+            initial_mode: AuiCodeDiffMode::Unified,
+            on_close: None,
             on_apply: None,
             on_text_change: None,
         }
@@ -170,6 +195,37 @@ impl AuiCodeDiffEditor {
     /// Height in pixels for the native `diff_view()` viewport (`from_texts` / `from_patch`).
     pub fn height(mut self, height: f32) -> Self {
         self.height = height.max(120.0);
+        self.fill_height = false;
+        self
+    }
+
+    /// Expand flexibly (`flex_1().min_h(180px)`) to fill the parent pane height.
+    pub fn fill_height(mut self) -> Self {
+        self.fill_height = true;
+        self
+    }
+
+    /// Toggle the engine badge (`"imara-diff · syntect"`) in the header (defaults to `true`).
+    pub fn show_engine_badge(mut self, show: bool) -> Self {
+        self.show_engine_badge = show;
+        self
+    }
+
+    /// Toggle the hunk-apply footer bar (set `false` for read-only patch inspection).
+    pub fn show_footer(mut self, show: bool) -> Self {
+        self.show_footer = show;
+        self
+    }
+
+    /// Initial layout mode (`Unified` or `Split`).
+    pub fn initial_mode(mut self, mode: AuiCodeDiffMode) -> Self {
+        self.initial_mode = mode;
+        self
+    }
+
+    /// Optional close button callback shown on the right side of the header.
+    pub fn on_close(mut self, f: impl Fn() + 'static) -> Self {
+        self.on_close = Some(Rc::new(f));
         self
     }
 
@@ -187,17 +243,23 @@ impl AuiCodeDiffEditor {
 }
 
 #[cfg(feature = "code-diff")]
+#[allow(clippy::too_many_arguments)]
 fn render_native_diff_view(
     filename: String,
     old_init: Option<String>,
     new_init: Option<String>,
     patch_init: Option<String>,
     height: f32,
+    fill_height: bool,
+    show_engine_badge: bool,
+    show_footer: bool,
+    initial_mode: AuiCodeDiffMode,
+    on_close: Option<Rc<dyn Fn()>>,
     on_text_change: Option<Rc<dyn Fn(String, String)>>,
     on_apply: Option<Rc<dyn Fn(Vec<String>)>>,
 ) -> AnyElement {
     let ctx = use_aui_theme();
-    let mode = signal(AuiCodeDiffMode::Unified);
+    let mode = signal(initial_mode);
     let stats = signal(DiffStats::default());
     let accepted_count = signal(0usize);
     let applied = signal(false);
@@ -207,6 +269,61 @@ fn render_native_diff_view(
     let new_sig = signal(new_init.unwrap_or_default());
     let is_patch = patch_init.is_some();
     let lang = SharedString::from(filename.clone());
+
+    let mut title_row = view()
+        .flex_1()
+        .min_w(px(0.0))
+        .flex()
+        .flex_row()
+        .items_center()
+        .gap(px(8.0))
+        .child(aui_icon_reactive(AuiIcon::FileCode, 14.0, move || {
+            ctx.palette().ink_2
+        }))
+        .child(
+            text(filename)
+                .min_w(px(0.0))
+                .text_size(px(12.5))
+                .font_weight(FontWeight::MEDIUM)
+                .font_family("JetBrains Mono, ui-monospace, monospace")
+                .style_with(move |s| s.text_color(ctx.palette().ink)),
+        )
+        .child(
+            text(move || format!("+{}", stats.get().added))
+                .text_size(px(11.5))
+                .font_family("JetBrains Mono, ui-monospace, monospace")
+                .style_with(move |s| s.text_color(ctx.palette().success)),
+        )
+        .child(
+            text(move || format!("-{}", stats.get().deleted))
+                .text_size(px(11.5))
+                .font_family("JetBrains Mono, ui-monospace, monospace")
+                .style_with(move |s| s.text_color(ctx.palette().danger)),
+        );
+    if show_engine_badge {
+        title_row = title_row.child(AuiBadge::new("imara-diff · syntect").tone(AuiTone::Accent));
+    }
+
+    let mut header_right = view()
+        .flex_shrink_0()
+        .flex()
+        .flex_row()
+        .items_center()
+        .gap(px(6.0))
+        .child(AuiSegmentedControl::new(
+            mode,
+            vec![
+                ("Unified", AuiCodeDiffMode::Unified),
+                ("Split", AuiCodeDiffMode::Split),
+            ],
+        ));
+    if let Some(close_cb) = on_close {
+        header_right = header_right.child(
+            AuiIconButton::new(AuiIcon::Close)
+                .size(AuiSize::Xs)
+                .on_press(move || close_cb()),
+        );
+    }
 
     let header = view()
         .w_full()
@@ -219,43 +336,8 @@ fn render_native_diff_view(
         .justify_between()
         .gap(px(10.0))
         .style_with(move |s| s.border_color(ctx.palette().line))
-        .child(
-            view()
-                .flex()
-                .flex_row()
-                .items_center()
-                .gap(px(8.0))
-                .child(aui_icon_reactive(AuiIcon::FileCode, 14.0, move || {
-                    ctx.palette().ink_2
-                }))
-                .child(
-                    text(filename)
-                        .text_size(px(12.5))
-                        .font_weight(FontWeight::MEDIUM)
-                        .font_family("JetBrains Mono, ui-monospace, monospace")
-                        .style_with(move |s| s.text_color(ctx.palette().ink)),
-                )
-                .child(
-                    text(move || format!("+{}", stats.get().added))
-                        .text_size(px(11.5))
-                        .font_family("JetBrains Mono, ui-monospace, monospace")
-                        .style_with(move |s| s.text_color(ctx.palette().success)),
-                )
-                .child(
-                    text(move || format!("-{}", stats.get().deleted))
-                        .text_size(px(11.5))
-                        .font_family("JetBrains Mono, ui-monospace, monospace")
-                        .style_with(move |s| s.text_color(ctx.palette().danger)),
-                )
-                .child(AuiBadge::new("imara-diff · syntect").tone(AuiTone::Accent)),
-        )
-        .child(AuiSegmentedControl::new(
-            mode,
-            vec![
-                ("Unified", AuiCodeDiffMode::Unified),
-                ("Split", AuiCodeDiffMode::Split),
-            ],
-        ));
+        .child(title_row)
+        .child(header_right);
 
     let mut el = diff_view()
         .component_ref(&dv)
@@ -380,14 +462,21 @@ fn render_native_diff_view(
             }
         }));
 
-    aui_surface_card()
-        .w_full()
-        .flex()
-        .flex_col()
-        .child(header)
-        .child(view().w_full().h(px(height)).child(el))
-        .child(footer)
-        .into_element()
+    let body_box = if fill_height {
+        view().w_full().flex_1().min_h(px(180.0)).child(el)
+    } else {
+        view().w_full().h(px(height)).child(el)
+    };
+
+    let mut card = aui_surface_card().w_full().flex().flex_col();
+    if fill_height {
+        card = card.flex_1().min_h(px(0.0));
+    }
+    card = card.child(header).child(body_box);
+    if show_footer {
+        card = card.child(footer);
+    }
+    card.into_element()
 }
 
 impl IntoElement for AuiCodeDiffEditor {
@@ -402,6 +491,11 @@ impl IntoElement for AuiCodeDiffEditor {
                     Some(new_text),
                     None,
                     self.height,
+                    self.fill_height,
+                    self.show_engine_badge,
+                    self.show_footer,
+                    self.initial_mode,
+                    self.on_close,
                     self.on_text_change,
                     self.on_apply,
                 );
@@ -414,6 +508,11 @@ impl IntoElement for AuiCodeDiffEditor {
                     None,
                     Some(patch),
                     self.height,
+                    self.fill_height,
+                    self.show_engine_badge,
+                    self.show_footer,
+                    self.initial_mode,
+                    self.on_close,
                     self.on_text_change,
                     self.on_apply,
                 );
@@ -421,7 +520,8 @@ impl IntoElement for AuiCodeDiffEditor {
         };
 
         let ctx = use_aui_theme();
-        let mode = signal(AuiCodeDiffMode::Unified);
+        let mode = signal(self.initial_mode);
+        let _ = (self.fill_height, self.show_engine_badge, self.show_footer, &self.on_close);
         let init_map: HashMap<String, HunkDecision> = hunks
             .iter()
             .map(|h| (h.id.clone(), HunkDecision::Pending))
